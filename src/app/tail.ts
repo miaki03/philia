@@ -83,7 +83,7 @@ async function main(): Promise<number> {
   }
 
   for (const record of matched) console.log(formatRecord(record));
-  console.error(`\n[tail] 文件 ${file}，匹配 ${matched.length} 条（最多显示 ${limit} 条）`);
+  console.log(`\n[tail] 文件 ${file}，匹配 ${matched.length} 条（最多显示 ${limit} 条）`);
   return 0;
 }
 

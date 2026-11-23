@@ -43,7 +43,7 @@ export interface SilenceWindow {
   start: string;
   end: string;
   timezone?: string;
-  /** 免打扰时段被 @ 是否仍然静默（默认 true：silence 可压过 @） */
+  /** true = 被 @ 时**不受**静默（豁免）；false/缺省 = @ 也静默（silence 可压过 @，F9） */
   exemptMention?: boolean;
 }
 

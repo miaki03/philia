@@ -11,10 +11,10 @@
     "build": "tsc -p tsconfig.build.json",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --test-isolation=none \"dist/test/**/*.test.js\"",
+    "test": "node --test --test-isolation=none --test-force-exit \"dist/test/**/*.test.js\"",
     "check": "pnpm typecheck && pnpm build && pnpm test",
     "dev": "pnpm build && node dist/src/app/main.js",
-    "dev:mock": "pnpm build && node dist/src/app/main.js --config config.mock.yaml",
+    "dev:mock": "pnpm build && node dist/src/app/dev-mock.js",
     "doctor": "pnpm build && node dist/src/app/doctor.js",
     "tail": "pnpm build && node dist/src/app/tail.js"
   },

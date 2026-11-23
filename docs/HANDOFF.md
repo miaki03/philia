@@ -2,59 +2,61 @@
 
 > 每完成一个里程碑更新本文件。目标：任何人/任何新会话读完这一份就能接手。
 
-## 现状（2026-11-23 21:35）
+## 现状（2026-11-23 21:50）
 
-- **阶段**：**T1 完成**（脚手架 + 契约冻结 + 配置 + 日志 + 示例规则，`pnpm check` 绿 20 用例）。
-  - 并行中：T2（`channel-dev`）、T3（`glue-dev`）；Lead 同时做 T4（agent/memory/policy）。
-  - 之后：Lead 收口 T5 装配 → 一次性 verifier 跑 T6。
-- **契约已冻结**：`src/contracts/**`（13 个文件）+ `src/config/**` + `src/log/logger.ts`。其他人只读，变更走 Lead。
-- **主语言**：TypeScript / Node 24（D-001）。ESM，import 带 `.js` 后缀。
-- **仓库**：`E:\philia`，git 私人仓库（初始提交见 PROGRESS）。
-- **已交付文档**：`docs/design-v1.md`、`decisions-open.md`、`tasks-v1.md`、`INDEX.md`、`DECISIONS.md`、`PROGRESS.md`、`HANDOFF.md`、根 `AGENTS.md`。
+- **阶段**：**T1–T5 完成**；`pnpm check` 全绿（226 个用例）；`pnpm dev:mock` 全链路跑通（mock 协议端 + mock LLM，一条命令：注入群消息 → 触发 → 工具循环 → 拆段 → send → ack → 会话流落盘）。
+- **进行中**：T6（一次性 verifier：F1–F10 e2e + 真机冒烟清单）。
+- **未开始**：真实协议端（LLBot）× 真实 LLM 的联调（需要你提供端点/账号环境）。
+- **仓库**：`E:\philia`，git 私人仓库；T2/T3 由 `channel-dev-2`/`glue-dev` 交付，T1/T4/T5 由 Lead 交付。
 
 ## 环境事实（已实测 2026-11-23）
 
 | 项 | 值 |
 |---|---|
 | Node | v24.20.0 |
-| pnpm | 11.21.0；store `E:\philia\.pnpm-store\v11`；**`nodeLinker: hoisted`**（本机无 symlink 权限，junction 布局下 Node ESM 解析失败） |
-| npm registry | 直连不通，**必须走代理 `http://127.0.0.1:7890`**；`.npmrc` 已配（gitignore，不入库）；pnpm 命令加 `$env:CI='true'` 免交互 |
-| 测试 | `node:test` + `node:assert/strict`，`tsc` 编译后跑 `dist/test/**/*.test.js`，**必须带 `--test-isolation=none`**（沙箱禁止子进程管道） |
+| pnpm | 11.21.0；store `E:\philia\.pnpm-store\v11`；**`nodeLinker: hoisted`**（本机无 symlink 权限） |
+| npm registry | 直连不通，**必须走代理 `http://127.0.0.1:7890`**；`.npmrc` 已配（gitignore）；pnpm 命令加 `$env:CI='true'` 免交互 |
+| 测试 | `node:test` + `node:assert/strict`；`pnpm test` = `node --test --test-isolation=none --test-force-exit "dist/test/**/*.test.js"`；**必须带 `--test-isolation=none`**（沙箱禁止子进程） |
 | 沙箱 | DSH workspace-write；`spawn` 子进程带管道报 EPERM（esbuild/vitest/tsx 因此不可用）；D-023 |
 | git | 2.55.0.windows.5；user.name=miaki03 |
 | 磁盘 | C: 149.1GB 可用 16.8GB · **E: 400GB 可用 33GB** · F: 381.2GB 可用 1.6GB |
-| 权限备份 | `C:\Users\Miaki\dsh-acl-recovery\acl-backup-ee9d0d83b4c34fa09ccf3fc426787536.json` + `.ps1`（可回滚 ACL） |
+| 权限备份 | `C:\Users\Miaki\dsh-acl-recovery\acl-backup-ee9d0d83b4c34fa09ccf3fc426787536.json` + `.ps1` |
 
-## 契约速览（T2/T3/T4 对接点）
+## 已实现的模块与入口
 
-| 文件 | 关键类型 |
+| 模块 | 入口 / 关键 API |
 |---|---|
-| `src/contracts/session.ts` | `ChatKind`、`SessionKey`、`sessionKeyOf/parseSessionKey`、`SenderView`、`SessionView` |
-| `src/contracts/ids.ts` | `ulid()`、`isUlid`、`ulidTime`（全链路 id 统一用这个） |
-| `src/contracts/envelope.ts` | `Topic`、`Envelope<T>`、`TraceContext` |
-| `src/contracts/bus.ts` | `BusPort`（publish/subscribe/drain/close，同 sessionKey 保序）、`TopicPayloads` |
-| `src/contracts/channel.ts` | `ChannelPort`、`InboundEvent`、`MessageSegment`、`OutboundMessage`、`OutboundAck`、`EscalationPort` |
-| `src/contracts/trigger.ts` | `TriggerPort`、`TriggerRule`、`RuleResult`、`TriggerCtx`、`TriggerDecision`、`ProfileConfig` |
-| `src/contracts/memory.ts` | `MemoryPort`、`TranscriptRecord`、`PersonaDoc`、`UserModel`、`SceneState`、`MemoryWriteRequest` |
-| `src/contracts/policy.ts` | `PolicyPort`、`ActionRequest`、`PolicyDecision`、`ActionDomain`、`RiskLevel` |
-| `src/contracts/tool.ts` | `defineTool`、`ToolDefinition`、`ToolResult`、`ToolContext` |
-| `src/contracts/llm.ts` | `LlmPort`、`LlmRequest`、`LlmResponse`、`ChatMessage`、`LlmToolSpec` |
-| `src/contracts/reasoner.ts` | `RespondRequest`、`RespondResult` |
-| `src/contracts/reliability.ts` | `WalPort`、`OutboxPort`、`DedupePort`、`WalRecord`、`OutboxEntry`、`DeadLetter` |
-| `src/config/*` | zod schema + `loadConfig` + `configWarnings` |
+| 契约 | `src/contracts/index.ts`（Lead 冻结；`ChatMessage.toolCalls`、`SilenceWindow.exemptMention` 语义已修正，见 D-024） |
+| 配置 | `loadConfig(path)`、`configWarnings(config)`；`config.example.yaml` / `config.mock.yaml` |
+| 日志 | `createLogger({level,logContent,filePath,sink})`；`philia tail`（`src/app/tail.ts`） |
+| 通道 | `createOneBot11Channel(config.channel, {logger, probeGroupId})`；mock 协议端 `test/mock/mock-onebot.ts` |
+| 总线 | `createBus({logger, deadLetters})`（每会话保序、drain/close） |
+| 可靠 | `FileWal({dataDir: data/wal, ...})`、`FileOutbox({dataDir})`、`FileDeadLetters`、`LruDedupe`、`planRecovery`/`republishPending` |
+| 触发 | `new PipelineTrigger({config, logger, policy:{whitelist,owners}, deadLetters})` → `await init()`；未绑定群返回 `UNBOUND_PROFILE`（别拿它索引 profiles） |
+| 出站 | `createEgress({config,logger,channel,outbox,policy,bus,deadLetters})` → `attach(bus)`；靠 respond.request 配对 |
+| 智能 | `createFsMemory`、`createPolicy`、`ToolRegistry` + `createBuiltinTools`、`createReasoner`、`createOpenAiCompatibleLlm`；mock LLM `test/mock/mock-llm.ts` |
+| 装配 | `startApp({configPath, overrides?:{channel,llm}, logSink?})`（`src/app/main.ts`）；`dev:mock` = `src/app/dev-mock.ts` |
+
+## 落地约定（实现者定的，T6/后续要遵守）
+
+- `OutboundMessage.echo` 同时用作 WS action 的 echo（幂等键一致）；断线时 `send()` 返回 `status='unknown'`（不抛错），由 outbox/egress 决定死信。
+- 触发概率路径：私聊→normal（缺省 1）、@我/回复我→mention（缺省 0.9）、旁听→chimeIn（缺省 0.15）；`policy.whitelist` **为空 = 不限制**。
+- `respond.request` 必须先于 `respond.result` 发布（egress 靠它配对 event/decision）；T5 已按此接线。
+- WAL 的 `markProcessing/markDone/markFailed` 要求先 `loadPending`（启动恢复流程天然满足）。
+- 去重 LRU 是内存态；重启的"不重复回复"由 `planRecovery` 依据 outbox 痕迹兜住（有 queued/sending/sent/acked 的事件不重放）。
+- v1 score 阈值固定 0（概率在规则内部掷）；`ProfileConfig` 没有 score 阈值字段，留 v0.2。
 
 ## 下一步（按顺序）
 
-1. 起 `channel-dev`（T2：`src/channel/onebot11/**` + `test/mock/mock-onebot.ts` + `test/unit/channel/**`）与 `glue-dev`（T3：`src/bus|reliability|trigger|egress/**` + `test/mock/mock-clock.ts` + 对应单测）；任务板见 `tasks-v1.md` §2 与团队任务。
-2. Lead 做 T4：`src/agent/**` `src/memory/**` `src/policy/**` + `test/mock/mock-llm.ts` + 单测。
-3. T5 装配（`src/app/main.ts|doctor.ts|tail.ts`、`config.mock.yaml`、README 运行段）+ 全量 `pnpm check`。
-4. T6 一次性 verifier 跑 F1–F10 e2e + `docs/smoke-checklist.md`。
+1. **T6**（一次性 verifier）：`test/e2e/**` 覆盖 F1–F10 + 触发矩阵（群未绑定/已绑定、去重、重启不重发、静默、LLM 超时/空回复、retcode 失败、磁盘写失败），产出 `docs/smoke-checklist.md`（真机冒烟清单）；Lead 修 src 缺陷。
+2. 真机联调（需要你）：LLBot/NapCat 端点 + access_token + DeepSeek key；`config.yaml` 填好后 `pnpm dev`，先私聊跑通再绑指定群。
+3. v0.2 候选：持久化去重、历史补账（QQmassage）、记忆乙档（三层 + memorize）、摘要/检索、后台面板、成本闸。
 
 ## 未决 / 风险
 
-- **未决**：F 记忆甲/乙切换时点（默认先甲）；C1 承诺文案；本地库补账接入时间（依赖 QQmassage）；B1 真机联调端点；T6 时点。
-- **风险**：协议端（LLBot/NapCat）版本与风控；QQmassage 的 key 抓取需要管理员+登录态；`F:` 盘只剩 1.6GB，别放项目；沙箱 spawn 限制导致部分前端工具链不可用（已按 D-023 规避）。
-- **已知小问题**：`E:\philia\.dsh-write-probe`（6 字节）沙箱拒绝删除，无害；`.npmrc` 含本机代理，不入库。
+- **未决**：C1 承诺文案；记忆甲/乙切换时点；本地库补账接入；真机端点。
+- **风险**：协议端版本与风控；QQmassage 的 key 抓取需要管理员+登录态；`F:` 盘只剩 1.6GB；沙箱 spawn 限制（D-023）；去重非持久（重启窗口清零，靠 outbox 兜底）。
+- **已知小问题**：`E:\philia\.dsh-write-probe` 沙箱拒绝删除，无害；`.npmrc` 含本机代理，不入库；`.tmp/` 为本地调试目录（gitignore）。
 
 ## 恢复方式
 

@@ -53,6 +53,8 @@ export function trimRecordsByChars(records: TranscriptRecord[], windowChars: num
   let chars = 0;
   for (let index = records.length - 1; index >= 0; index -= 1) {
     const record = records[index]!;
+    // 防御：坏行/旧格式（text 不是字符串）跳过，不让一条脏数据打断整轮回复
+    if (typeof record.text !== 'string') continue;
     const cost = record.text.length + 1;
     if (kept.length > 0 && chars + cost > windowChars) break;
     kept.push(record);

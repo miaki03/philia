@@ -50,7 +50,8 @@ export const SilenceWindowSchema = z
     start: hhmm,
     end: hhmm,
     timezone: z.string().default('Asia/Shanghai'),
-    exemptMention: z.boolean().default(true),
+    /** true = 被 @ 时不受静默；false/缺省 = @ 也静默（silence 可压过 @，F9） */
+    exemptMention: z.boolean().default(false),
   })
   .strict();
 

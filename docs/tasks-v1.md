@@ -63,6 +63,8 @@ E:\philia
 | T5 | 装配 + doctor + dev:mock | Lead | T2,T3,T4 | `src/app/**`、`README.md` 运行段 | 一条命令跑通：mock 事件 → 触发 → LLM 工具调用 → 拆段发送 → echo 回执 → 落盘；doctor 打印配置/能力/规则 |
 | T6 | 故障剧本 e2e + 触发矩阵 | Lead + 一次性 verifier | T5 | `test/e2e/**`、`docs/smoke-checklist.md` | F1–F10 全绿；群未绑定/已绑定的差异；重复投递只处理一次；重启不重发；零网络 |
 
+**状态（2026-11-23）**：T1 ✅ Lead · T2 ✅ channel-dev-2（73 用例）· T3 ✅ glue-dev（89 用例）· T4 ✅ Lead（43 用例）· T5 ✅ Lead（`pnpm check` 226/226、`pnpm dev:mock` 全链路通）· T6 ⏳ 一次性 verifier 进行中。
+
 **协作规则**
 1. 契约（`src/contracts`）只在 T1 冻结；任何变更由我改并广播，其他人不许私改。
 2. 每个 teammate 只写自己作用域内的文件；跨域需求发消息给 Lead，不直接改别人文件。

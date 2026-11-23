@@ -63,7 +63,7 @@ export interface AppOverrides {
 export interface StartAppOptions {
   configPath: string;
   overrides?: AppOverrides;
-  /** 测试/演示用：额外日志 sink（stdout 之外） */
+  /** 测试/演示用：**替换** stdout sink（不传时 logs 写 stdout + 文件；传了只写该 sink + 文件） */
   logSink?: (line: string) => void;
 }
 
@@ -100,12 +100,13 @@ export async function startApp(options: StartAppOptions): Promise<AppHandle> {
     level: config.app.logLevel,
     logContent: config.app.logContent,
     base: { app: config.app.name },
-    // 同时写 stdout 和 JSONL 文件（tail 回放用）
-    sink: (line: string): void => {
-      process.stdout.write(line + '\n');
-    },
+    // 同时写 stdout 和 JSONL 文件（tail 回放用）；logSink 会替换 stdout
+    sink:
+      options.logSink ??
+      ((line: string): void => {
+        process.stdout.write(line + '\n');
+      }),
     filePath: logFilePath(config),
-    ...(options.logSink !== undefined ? { sink: options.logSink } : {}),
   });
 
   logger.info('Philia 启动', {

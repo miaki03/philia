@@ -39,7 +39,7 @@
 | [DECISIONS.md](DECISIONS.md) | 决策记录（唯一权威） | 追加 |
 | [PROGRESS.md](PROGRESS.md) | 进度日志（追加式） | 追加 |
 | [HANDOFF.md](HANDOFF.md) | 交接快照（每阶段更新） | 更新 |
-| [smoke-checklist.md](smoke-checklist.md) | 真机冒烟清单（T6 产出） | 待建 |
+| [smoke-checklist.md](smoke-checklist.md) | 真机冒烟清单（T6 产出） | 现行 |
 | `archive/` | 被取代的旧文档 | 归档 |
 
 ## 4. 记账格式

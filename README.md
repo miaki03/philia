@@ -2,7 +2,7 @@
 
 QQ 机器人 agent 框架：适配层、触发、可靠投递、记忆与人格的胶水层。**自用、私人仓库、不分发。**
 
-> 设计规格：[docs/design-v1.md](docs/design-v1.md) ｜ 决策记录：[docs/DECISIONS.md](docs/DECISIONS.md) ｜ 任务板：[docs/tasks-v1.md](docs/tasks-v1.md)
+> 设计规格：[docs/design-v1.md](docs/design-v1.md) ｜ 决策记录：[docs/DECISIONS.md](docs/DECISIONS.md) ｜ 任务板：[docs/tasks-v1.md](docs/tasks-v1.md) ｜ 真机冒烟：[docs/smoke-checklist.md](docs/smoke-checklist.md)
 > 新会话/换人接手：先读 [docs/INDEX.md](docs/INDEX.md) 与 [docs/HANDOFF.md](docs/HANDOFF.md)。
 
 ## 是什么

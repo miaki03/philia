@@ -191,7 +191,7 @@ export const MemorySectionSchema = z
   .object({
     /** 甲 = persona + 窗口；乙 = 三层 + memorize（D-014：甲先行） */
     plan: z.enum(['persona-window', 'three-layer']).default('persona-window'),
-    /** 相对 dataDir；identity/users/sessions/scene 都在其下 */
+    /** 相对**进程 cwd**（与 rulesDir 一致）；identity/users/sessions/scene 都在其下 */
     dir: z.string().min(1).default('data'),
     personaFile: z.string().min(1).default('persona.md'),
     retainDays: z.number().int().positive().default(90),

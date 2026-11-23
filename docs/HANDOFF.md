@@ -2,12 +2,12 @@
 
 > 每完成一个里程碑更新本文件。目标：任何人/任何新会话读完这一份就能接手。
 
-## 现状（2026-11-23 21:50）
+## 现状（2026-11-23 22:05）
 
-- **阶段**：**T1–T5 完成**；`pnpm check` 全绿（226 个用例）；`pnpm dev:mock` 全链路跑通（mock 协议端 + mock LLM，一条命令：注入群消息 → 触发 → 工具循环 → 拆段 → send → ack → 会话流落盘）。
-- **进行中**：T6（一次性 verifier：F1–F10 e2e + 真机冒烟清单）。
-- **未开始**：真实协议端（LLBot）× 真实 LLM 的联调（需要你提供端点/账号环境）。
-- **仓库**：`E:\philia`，git 私人仓库；T2/T3 由 `channel-dev-2`/`glue-dev` 交付，T1/T4/T5 由 Lead 交付。
+- **阶段**：**T1–T6 全部完成**。`pnpm check` 全绿（**245 个用例** = 单元 226 + e2e 19）；`pnpm dev:mock` 全链路跑通（mock 协议端 + mock LLM，一条命令：注入群消息 → 触发 → 工具循环 → 拆段 → send → ack → 会话流落盘）。
+- **T6 产出**：`test/e2e/**`（F1–F10 + 触发矩阵，19 用例）、`docs/smoke-checklist.md`（真机冒烟 9 节）。
+- **未开始**：真实协议端（LLBot）× 真实 LLM 的联调（需要你提供端点/账号环境；按 smoke-checklist §1 先跑 `doctor --probe`）。
+- **仓库**：`E:\philia`，git 私人仓库；T2/T3 由 `channel-dev-2`/`glue-dev` 交付，T6 由一次性 `verifier` 交付，T1/T4/T5 由 Lead 交付。
 
 ## 环境事实（已实测 2026-11-23）
 
@@ -45,16 +45,18 @@
 - WAL 的 `markProcessing/markDone/markFailed` 要求先 `loadPending`（启动恢复流程天然满足）。
 - 去重 LRU 是内存态；重启的"不重复回复"由 `planRecovery` 依据 outbox 痕迹兜住（有 queued/sending/sent/acked 的事件不重放）。
 - v1 score 阈值固定 0（概率在规则内部掷）；`ProfileConfig` 没有 score 阈值字段，留 v0.2。
+- `memory.dir` 基准 = **进程 cwd**（与 `rulesDir` 一致，默认 `data`），**不是**相对 `app.dataDir`（D-025）；换 dataDir 时记得同步 memory.dir。
+- F10（磁盘写失败）v1 边界：WAL accept 抛错 → 该事件丢弃 + `handler-error` 死信 + error 告警，进程不崩、后续事件继续；**不做内存重试队列**（D-025）。
+- `StartAppOptions.logSink` 是**替换** stdout sink（测试静音用），文件日志仍写。
 
 ## 下一步（按顺序）
 
-1. **T6**（一次性 verifier）：`test/e2e/**` 覆盖 F1–F10 + 触发矩阵（群未绑定/已绑定、去重、重启不重发、静默、LLM 超时/空回复、retcode 失败、磁盘写失败），产出 `docs/smoke-checklist.md`（真机冒烟清单）；Lead 修 src 缺陷。
-2. 真机联调（需要你）：LLBot/NapCat 端点 + access_token + DeepSeek key；`config.yaml` 填好后 `pnpm dev`，先私聊跑通再绑指定群。
-3. v0.2 候选：持久化去重、历史补账（QQmassage）、记忆乙档（三层 + memorize）、摘要/检索、后台面板、成本闸。
+1. **真机联调**（需要你）：LLBot/NapCat 端点 + access_token + DeepSeek key；先按 `docs/smoke-checklist.md` §1 跑 `node dist/src/app/doctor.js --config config.yaml --probe`，`config.yaml` 填好后 `pnpm dev`，先私聊跑通再绑指定群；断线/回执/死信按 checklist 逐节验。
+2. **v0.2 候选**（按需）：持久化去重、历史补账（QQmassage）、记忆乙档（三层 + memorize）、摘要/检索、后台面板、成本闸、F10 内存重试队列。
 
 ## 未决 / 风险
 
-- **未决**：C1 承诺文案；记忆甲/乙切换时点；本地库补账接入；真机端点。
+- **未决**：C1 承诺文案；记忆甲/乙切换时点；本地库补账接入；真机端点；F5 真·双开只能真机验（e2e 用重复投递近似）。
 - **风险**：协议端版本与风控；QQmassage 的 key 抓取需要管理员+登录态；`F:` 盘只剩 1.6GB；沙箱 spawn 限制（D-023）；去重非持久（重启窗口清零，靠 outbox 兜底）。
 - **已知小问题**：`E:\philia\.dsh-write-probe` 沙箱拒绝删除，无害；`.npmrc` 含本机代理，不入库；`.tmp/` 为本地调试目录（gitignore）。
 

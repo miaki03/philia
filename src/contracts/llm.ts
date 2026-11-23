@@ -10,6 +10,8 @@ export type ChatRole = 'system' | 'user' | 'assistant' | 'tool';
 export interface ChatMessage {
   role: ChatRole;
   content: string;
+  /** role='assistant' 时：本步发起的工具调用（OpenAI 兼容格式需要回传） */
+  toolCalls?: LlmToolCall[];
   /** role='tool' 时必填：对应 tool_call id */
   toolCallId?: string;
   /** role='tool' 时填工具名，便于日志 */

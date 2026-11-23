@@ -1,0 +1,30 @@
+# 决策记录（DECISIONS）
+
+> 唯一权威。追加式：不改旧条目，改变时新增一条并把旧的标 `superseded`。
+> 状态：`active` 生效中 · `active(可推翻)` 我先定、你随时可推翻 · `superseded` 被取代。
+
+| ID | 日期 | 决定 | 理由 | 状态 | 来源 |
+|---|---|---|---|---|---|
+| D-001 | 2026-11-23 | 主语言 TypeScript / Node 24，pnpm，单包 ESM，TS strict | 项目 80% 是胶水（事件/JSON/工具 schema/WS）；协议端与 OneBot 生态在 Node；未来后台面板同语言 | active | 用户拍板（I1） |
+| D-002 | 2026-11-22 | 项目形态 = 框架 + 同一仓库的参考应用 | 核心可复用，app 只做装配 | active | 问卷 A1 |
+| D-003 | 2026-11-22 | 不预设"群聊优先/私聊优先"，场景由触发 profile 决定 | 用户：场景由触发器决定，可模仿真人可生硬触发 | active | 问卷 A2 自定义 |
+| D-004 | 2026-11-22 | 真人小号 + 协议端；仅自用、不分发、私人仓库 | 用户原话：分发会成为黑灰产助力；风险自担 | active | 问卷 A3/A6 |
+| D-005 | 2026-11-22 | 适配层只依赖 OneBot 11 标准，协议端可替换 | NapCat 已终止，标准跨实现保险 | active | 问卷 A4、勘探资料 |
+| D-006 | 2026-11-23 | **群聊默认不处理**：未绑定 profile 的群只入缓冲、不调 LLM、不回复（记 no-group-rule） | 用户要求"群聊特殊化；没有针对群聊的规则就默认不处理" | active | 用户追加 |
+| D-007 | 2026-11-23 | 上下文策略（窗口大小、是否翻旧账）归触发模块，由 profile 决定 | 用户要求把 I8 并进触发模块；记忆只负责存取 | active | 用户追加 |
+| D-008 | 2026-11-22 | 触发模块（D+E 合并）独立可插拔：内置规则 + `rules/*.mjs` + 配置，热重载约 1s | 用户：触发规则要解耦、可替换、可自由更改 | active | 问卷 D 组补充 |
+| D-009 | 2026-11-22 | 动作分域（chat/info/memory/local）+ Policy 判定；`local.*` v1 不注册；默认拒绝高危 | 用户：agent、聊天、本机动作分开，抉择部件 + 白名单 | active | 问卷 G3 |
+| D-010 | 2026-11-22 | 正向 WS 双向 `/`；不开 HTTP POST 双发；监听 127.0.0.1；token 放 `.env` | 单连接、少一类重复源；个人设备足够 | active | 问卷 B2–B4 |
+| D-011 | 2026-11-22 | 协议端首选 LLBot 无头，NapCat 可替换；真机联调后置（mock 先行） | 无头 + OneBot 11 出口 + 活跃；契约不变 | active(可推翻) | 问卷 B1、§8.2 |
+| D-012 | 2026-11-22 | 不丢承诺按"乙档"实现：进系统后不丢不重 + 断线窗口告警 + v0.2 本地库补 | 唯一能兑现且成本可控的档位 | active(承诺文案待定) | 问卷 C1 |
+| D-013 | 2026-11-22 | 可靠机制：WAL 每条 fsync；去重 `chatId+message_id` 300s/4096 首见起算；outbox echo 确认；unknown-ack 不重发进死信；重连静默 3–5s；死信落盘告警 | 防刷屏/失忆/重复回复 | active | 问卷 C2–C8 |
+| D-014 | 2026-11-22 | 记忆：先定 MemoryPort；甲（persona+窗口）先行，乙（三层+memorize）增量；摘要/检索 v0.2 | 增量纯加法，不阻塞开工 | active | 问卷 F 组 |
+| D-015 | 2026-11-22 | 二阶判官 v1 不做，触发接口留 hook | 省 token/延迟；规则先跑一周再评估 | active | 问卷 D5 |
+| D-016 | 2026-11-22 | 工程基线：Node 24 + pnpm + tsc + vitest + ws/zod/yaml；YAML 配置；`data/` 落盘 | 见 tasks-v1 §1 | superseded（工具链调整见 D-023） | 问卷 I 组 |
+| D-017 | 2026-11-23 | **文档与记账制度**：INDEX/DECISIONS/PROGRESS/HANDOFF；任务开始按需读取，结束必须落盘 | 用户：开发不依赖上下文记忆，压缩会丢内容，归档必须做好 | active | 用户追加 |
+| D-018 | 2026-11-23 | **提权/审批理由一律中文**，写清目的、影响范围、撤销方式 | 用户：英文大段没空翻译 | active | 用户追加 |
+| D-019 | 2026-11-22 | 历史补账不阻塞 v1：只做能力探测 + 缺口告警；本地库 v0.2 接（依赖 QQmassage） | QQmassage 未完成；外部依赖不进 v1 承诺 | active | 问卷 A5/B8/B9 |
+| D-020 | 2026-11-22 | 归档：v1 用 JSONL；mephisto `chatlog.sqlite3` 归档后置 | 先跑通，归档可增量 | active | 问卷 B10 |
+| D-021 | 2026-11-23 | 团队分工按 `tasks-v1.md`：T1 Lead → T2/T3/T4 并行三人 → T5 Lead → T6 verifier | 写作用域互不重叠、契约先行 | superseded（被 D-022 取代） | tasks-v1 |
+| D-022 | 2026-11-23 | **分工收敛为"2 实现 + Lead"**：Lead 做 T1/T4/T5，`channel-dev` 做 T2，`glue-dev` 做 T3；T6 验证改为阶段性一次性 subagent，不设常驻 verifier | v1 总量小（三块各数百行），3+1 常驻的协调/评审成本高于并行收益；智能层（人格/工具/策略）与设计意图耦合最紧，留 Lead 边做边和你对齐；通道与胶水可对着 mock 独立验收，最适合外包 | active(可推翻) | 用户放权 + 会话评估 |
+| D-023 | 2026-11-23 | **工具链按本机沙箱约束调整**：测试用 `node:test` + `node:assert/strict`，`tsc` 编译后跑 `dist/test/**/*.test.js`（`--test-isolation=none`）；移除 vitest/tsx；pnpm 配 `nodeLinker: hoisted`；本机 registry 走代理 7890（`.npmrc`，不入库） | DSH 沙箱禁止子进程管道（spawn EPERM）→ esbuild 服务起不来，vitest/tsx 整套不可用；本机无符号链接权限 → pnpm 默认 junction 布局下 Node ESM 解析传递依赖失败；registry 直连不通。node:test 零依赖、tsc 只编译不 spawn，是当前环境下唯一稳的组合 | active | T1 实测 |

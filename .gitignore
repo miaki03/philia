@@ -1,0 +1,33 @@
+# 依赖与产物
+node_modules/
+dist/
+coverage/
+.pnpm-store/
+
+# 本地配置与密钥（只提交 config.example.yaml / .env.example）
+.env
+.env.*
+!.env.example
+config.yaml
+config.*.yaml
+!config.example.yaml
+!config.mock.yaml
+# 本机 npm/pnpm 代理配置（含本机端口，不入库）
+.npmrc
+
+# 运行时数据：WAL / outbox / 死信 / 日志 / 会话与用户记忆
+data/
+*.jsonl
+!test/fixtures/**/*.jsonl
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# 临时
+.tmp/
+# 沙箱遗留探针（无害，不提交）
+.dsh-write-probe

@@ -1,0 +1,3 @@
+app:
+  name: philia
+  dataDir: data

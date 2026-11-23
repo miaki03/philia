@@ -1,0 +1,31 @@
+{
+  "name": "philia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Philia - QQ 机器人 agent 框架（自用，不分发）",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-isolation=none \"dist/test/**/*.test.js\"",
+    "check": "pnpm typecheck && pnpm build && pnpm test",
+    "dev": "pnpm build && node dist/src/app/main.js",
+    "dev:mock": "pnpm build && node dist/src/app/main.js --config config.mock.yaml",
+    "doctor": "pnpm build && node dist/src/app/doctor.js",
+    "tail": "pnpm build && node dist/src/app/tail.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.3",
+    "yaml": "^2.8.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,11 @@
+# pnpm 11 的设置文件（本仓库单包，只放设置）。
+#
+# nodeLinker: hoisted —— 本机没有 symlink 权限，pnpm 默认用 junction 建 node_modules；
+# 而 Node 的 ESM 解析对 junction 不做 realpath，导致 vitest 找不到自己的传递依赖
+# （@vitest/utils 等）。改成 hoisted（扁平真实目录）后解析正常，仍是硬链接到 store。
+nodeLinker: hoisted
+
+# esbuild 的平台二进制由 optionalDependencies（@esbuild/win32-x64）提供，
+# 安装脚本在 DSH 沙箱里 spawn 子进程会被 EPERM 拒绝，因此显式禁用（不是"待批准"）。
+allowBuilds:
+  esbuild: false

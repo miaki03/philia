@@ -2,9 +2,10 @@
 
 > 每完成一个里程碑更新本文件。目标：任何人/任何新会话读完这一份就能接手。
 
-## 现状（2026-11-23 22:05）
+## 现状（2026-11-23 22:15）
 
 - **阶段**：**T1–T6 全部完成**。`pnpm check` 全绿（**245 个用例** = 单元 226 + e2e 19）；`pnpm dev:mock` 全链路跑通（mock 协议端 + mock LLM，一条命令：注入群消息 → 触发 → 工具循环 → 拆段 → send → ack → 会话流落盘）。
+- **原始设计已冻结归档**：`docs/archive/baseline-v1/`（只读；设计正本/决策/任务板/问卷/答卷），回退方法见其中 `README.md`；git tag：`design-baseline-v1`（设计定稿节点 @7b1fd8f）、`v1.0.0`（v1 实现完成）。
 - **T6 产出**：`test/e2e/**`（F1–F10 + 触发矩阵，19 用例）、`docs/smoke-checklist.md`（真机冒烟 9 节）。
 - **未开始**：真实协议端（LLBot）× 真实 LLM 的联调（需要你提供端点/账号环境；按 smoke-checklist §1 先跑 `doctor --probe`）。
 - **仓库**：`E:\philia`，git 私人仓库；T2/T3 由 `channel-dev-2`/`glue-dev` 交付，T6 由一次性 `verifier` 交付，T1/T4/T5 由 Lead 交付。

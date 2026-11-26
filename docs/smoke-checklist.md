@@ -11,6 +11,7 @@
 > - 所有 `node dist/...` 命令都要求先 `pnpm build`（改了 TS 不 build 等于跑旧代码）。
 > - 进程用 `Ctrl+C` 优雅退出（会打日志 `Philia 已退出`）；不要直接杀终端。
 > - 真实 token / 聊天正文 / 人格文件**只留在本机**：`config.yaml`、`.env`、`data/` 都在 `.gitignore` 里，不入库。
+> - **第一次接真机先看 [llbot-setup.md](llbot-setup.md)**（装 LLBot、拿 WS 地址/token、填 `.env`、验证）。
 
 ## 0. 命令速查
 

@@ -52,7 +52,7 @@
 
 ## 下一步（按顺序）
 
-1. **真机联调**（需要你）：LLBot/NapCat 端点 + access_token + DeepSeek key；先按 `docs/smoke-checklist.md` §1 跑 `node dist/src/app/doctor.js --config config.yaml --probe`，`config.yaml` 填好后 `pnpm dev`，先私聊跑通再绑指定群；断线/回执/死信按 checklist 逐节验。
+1. **真机联调**（需要你）：先按 [llbot-setup.md](llbot-setup.md) 装 LLBot（WebUI `localhost:3080` 扫码登录小号 → OneBot 11 正向 WS 默认 `ws://127.0.0.1:3001`、token 可空），把 DeepSeek key 填进本机 `.env`；再按 `docs/smoke-checklist.md` §1 跑 `node dist/src/app/doctor.js --config config.yaml --probe`；`pnpm dev` 私聊跑通后再绑群。`config.yaml`/`.env` 已在本机生成（gitignore）。
 2. **v0.2 候选**（按需）：持久化去重、历史补账（QQmassage）、记忆乙档（三层 + memorize）、摘要/检索、后台面板、成本闸、F10 内存重试队列。
 
 ## 未决 / 风险

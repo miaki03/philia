@@ -40,6 +40,7 @@
 | [PROGRESS.md](PROGRESS.md) | 进度日志（追加式） | 追加 |
 | [HANDOFF.md](HANDOFF.md) | 交接快照（每阶段更新） | 更新 |
 | [smoke-checklist.md](smoke-checklist.md) | 真机冒烟清单（T6 产出） | 现行 |
+| [llbot-setup.md](llbot-setup.md) | 真机接入手册：装 LLBot、拿 WS 地址/token、填 `.env`、验证 | 现行 |
 | `archive/` | 被取代的旧文档 | 归档 |
 | `archive/baseline-v1/` | **原始设计基线（冻结只读）**：设计正本/决策/任务板/问卷/答卷；回到设计节点的方法见其中 `README.md` | 归档 |
 

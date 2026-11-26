@@ -41,6 +41,7 @@
 | [HANDOFF.md](HANDOFF.md) | 交接快照（每阶段更新） | 更新 |
 | [smoke-checklist.md](smoke-checklist.md) | 真机冒烟清单（T6 产出） | 现行 |
 | `archive/` | 被取代的旧文档 | 归档 |
+| `archive/baseline-v1/` | **原始设计基线（冻结只读）**：设计正本/决策/任务板/问卷/答卷；回到设计节点的方法见其中 `README.md` | 归档 |
 
 ## 4. 记账格式
 

@@ -29,5 +29,7 @@ Thumbs.db
 
 # 临时
 .tmp/
+# 第三方协议端 LLBot（含二进制与 QQ 登录态，绝不入库）
+.llbot/
 # 沙箱遗留探针（无害，不提交）
 .dsh-write-probe

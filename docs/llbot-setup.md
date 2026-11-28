@@ -2,6 +2,7 @@
 
 > 你在问的两个值（LLBot 的 WS 地址、access_token）**不是现成的东西，是装好 LLBot 之后它自己生成/提供的**。
 > 这份手册从零到"私聊能回复"，照着做即可；卡住就把界面截图或报错贴给我。
+> **先看 §0.5：新版 LLBot 还需要一个官方 Manager 的 Auth Token，目前该站暂停新用户注册（2026-11-28 实测）。**
 > 官方依据：[LLBot 文档 · 快速安装](https://luckylillia.com/guide/choice_install)、[LLBot 配置](https://luckylillia.com/guide/config)、[协议开发对接](https://luckylillia.com/guide/develop)。
 
 ## 0. 先理清三个概念
@@ -15,6 +16,22 @@
 | **DeepSeek API key** | 模型调用密钥 | **你已经有了**，填进 `.env` 的 `LLM_API_KEY` 即可 |
 
 一句话：**LLBot 没装，所以这两个值现在不存在；装上它就都出来了，而且默认值正好和我们的默认配置对得上。**
+
+## 0.5 先确认：Auth Token（2026-11 起的新前置，重要）
+
+**LLBot v8.x 启动前会检查 `bin/llbot/data/auth_token.txt`，没有就直接退出（"错误: 没有 Auth Token"）。**
+这个 token **不是** OneBot 的 `access_token`，而是 LLBot 官方 Manager 站的**账号令牌**（用于它的签名服务 SignProxy）。
+
+- 获取地址：<https://auth.luckylillia.com>（大陆接入点：<https://llbot.wumiao.wang>）
+- 流程：登录（GitHub OAuth / 微信扫码）→ 「我的 Token」→「生成 Token」→ 复制 → 粘贴到
+  `E:\philia\.llbot\cli\bin\llbot\data\auth_token.txt`（明文只显示一次，丢了重新生成，旧的立即失效）。
+- **当前状态（2026-11-28 实测）**：该站 `registration_enabled=false`、`email_registration_enabled=false`，
+  页面明确写"当前暂停新用户注册及注册申请，已有账号仍可正常登录"。
+  → **没有 Manager 老账号就拿不到 token**。用占位 token 会被签名服务 401 拒绝（实测）。
+- 旧版本 v7.12.15 不需要 token，但它的偏移数据服务器 `pmhq.luckylillia.com` 已不可达，
+  且不支持本机 QQ `9.9.33-51802`（实测报"未找到当前 QQ 版本的偏移数据"）→ 旧版也走不通。
+- **结论**：真机接入暂时卡在 Auth Token。等你能登录 Manager 账号（或官方恢复注册）后，
+  把 token 写进上面那个路径，我这边即可继续（其余已全部准备好）。
 
 ## 1. 风险先说清
 
@@ -82,6 +99,8 @@ LLM_MODEL=deepseek-chat
 - 默认免打扰 **23:30–07:30**，如果现在是这个时段，回复会被静默——先在 `trigger.profiles` 的 `silence` 里临时改窗口，或等窗口外再测。
 
 ## 5. 验证（两条命令）
+
+> 前置：`auth_token.txt` 已写入有效 token（见 §0.5）；本机已准备好 `.llbot/cli`（LLBot v8.3.2）与配置（WebUI `127.0.0.1:3081`、OneBot11 正向 WS `3001`、随机 access_token 已同步进 `.env`）。
 
 ```powershell
 $env:CI='true'

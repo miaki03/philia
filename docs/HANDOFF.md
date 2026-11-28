@@ -2,12 +2,13 @@
 
 > 每完成一个里程碑更新本文件。目标：任何人/任何新会话读完这一份就能接手。
 
-## 现状（2026-11-23 22:15）
+## 现状（2026-11-28 21:10）
 
 - **阶段**：**T1–T6 全部完成**。`pnpm check` 全绿（**245 个用例** = 单元 226 + e2e 19）；`pnpm dev:mock` 全链路跑通（mock 协议端 + mock LLM，一条命令：注入群消息 → 触发 → 工具循环 → 拆段 → send → ack → 会话流落盘）。
 - **原始设计已冻结归档**：`docs/archive/baseline-v1/`（只读；设计正本/决策/任务板/问卷/答卷），回退方法见其中 `README.md`；git tag：`design-baseline-v1`（设计定稿节点 @7b1fd8f）、`v1.0.0`（v1 实现完成）。
-- **T6 产出**：`test/e2e/**`（F1–F10 + 触发矩阵，19 用例）、`docs/smoke-checklist.md`（真机冒烟 9 节）。
-- **未开始**：真实协议端（LLBot）× 真实 LLM 的联调（需要你提供端点/账号环境；按 smoke-checklist §1 先跑 `doctor --probe`）。
+- **真机接入尝试（受阻，D-026）**：已下载并配置好 LLBot v8.3.2（`.llbot/cli`，WebUI 3081、OneBot11 WS 3001、随机 access_token 已同步 `.env`），但新版启动强制要求官方 Manager 的 **Auth Token**；该站当前**暂停新用户注册及注册申请**（`registration_enabled=false`），占位 token 被 SignProxy 401；旧版 v7 的 offset 服务器已挂、且不支持本机 QQ 9.9.33-51802。→ **真机要等你提供 Manager 老账号 token（或官方恢复注册）；其余已就绪。**
+- **T6 产出**：`test/e2e/**`（F1–F10 + 触发矩阵，19 用例）、`docs/smoke-checklist.md`（真机冒烟 9 节、含 §0.5 Auth Token 前置）。
+- **未开始**：真实 LLM（DeepSeek key 填进本机 `.env` 即可）+ 真实协议端的联调（被上述 token 阻塞）。
 - **仓库**：`E:\philia`，git 私人仓库；T2/T3 由 `channel-dev-2`/`glue-dev` 交付，T6 由一次性 `verifier` 交付，T1/T4/T5 由 Lead 交付。
 
 ## 环境事实（已实测 2026-11-23）

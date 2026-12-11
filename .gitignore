@@ -1,0 +1,19 @@
+# 敏感与本机文件
+.env
+.env.*
+!.env.example
+
+# 依赖与构建产物
+node_modules/
+.pnpm-store/
+dist/
+.tmp/
+
+# 归档包与临时 OCR 切片（原图已入库，切片可重建）
+*.zip
+.ocr-tmp/
+
+# 系统杂项
+*.log
+.DS_Store
+Thumbs.db

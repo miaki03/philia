@@ -3,6 +3,10 @@
 > 追加式，只加不改。每条格式：
 > `YYYY-MM-DD HH:mm | 任务 | 做了什么 | 改了哪些文件 | 怎么验证 | 遗留`
 
+## 2026-12-11
+
+- `2026-12-11 | 项目整体归档（D-028） | 用户指示"全打包到一个文件夹，全部压缩打包，留一个说明 md，把工作区腾出来"（工作区将开发别的项目）：① 写根目录 归档说明.md（项目简介/归档时状态/包内容/恢复步骤/接手入口/注意事项）；② 补记 D-028、更新 HANDOFF 现状为已归档；③ 提交全部未落盘改动（含 qq-gateway-snowluma.md 的 bat 说明修正）；④ 全量打包 E:\philia（含 .git/node_modules/.pnpm-store/.llbot/.snowluma/.env 等，约 793MB/4200+ 文件）到 E:\philia-archive\philia-20261211.zip；⑤ 解包逐文件 SHA256 对照清单校验；⑥ 清空工作区，仅留 归档说明.md | 归档说明.md, docs/{DECISIONS,PROGRESS,HANDOFF}.md, E:\philia-archive\philia-20261211.zip（工作区外） | 打包前后文件数一致 + 逐文件 SHA256 全部匹配（见校验记录）；git 提交后工作区干净 | 真机联调未完成即归档：SnowLuma 未注入 QQ、LLM_API_KEY 未填；恢复后按 docs/qq-gateway-snowluma.md 续作 |
+
 ## 2026-11-23
 
 - `2026-11-28 22:20 | 换真机路线：SnowLuma | 用户确认"没有 LLBot 账号，换路线"：调研 2026-11 活跃生态（LLBot 需 Auth Token 且注册暂停；NapCat 已 Ending；LagrangeV2 放弃 OneBot 11 转 Milky）→ 选 SnowLuma v2.4.2（Windows QQ→OneBot 11 网关，接入已登录 QQ 进程）。下载官方发行包（镜像 TomyJan/SnowLuma，sha256 与官方 release.json 校验一致）到 `.snowluma/app`，预写 `config/onebot.json`（WS 127.0.0.1:3001，token 与 `.env` 同步），写双击启动脚本（自动同意 EULA/隐私 + 自动接入 QQ），文档 docs/qq-gateway-snowluma.md | `.snowluma/**`(gitignore), docs/qq-gateway-snowluma.md, docs/DECISIONS.md(D-027), docs/INDEX.md, docs/HANDOFF.md | 包校验通过；配置 JSON 结构按 SnowLuma 内置 schema 写好；沙箱内启动被 spawn EPERM 拦（其 supervisor 用 IPC 子进程）→ 必须用户桌面双击运行 | 等用户双击启动 + 登录小号后：读日志确认 3001、跑 doctor --probe、起 Philia、验证私聊回合 |

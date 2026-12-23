@@ -1,8 +1,14 @@
-# Philia
+# Stella
 
-QQ 机器人 agent 框架：适配层、触发、可靠投递、记忆与人格的胶水层。**自用、私人仓库、不分发。**
+> **命名口径（用户 2026-12-23 确认，D-032）**：**Stella 是总项目，Philia 只是其中一个分支/角色**（构想导图中的「情感人格」分支）。当前目录、`package.json` 的包名、`origin` 与历史标签仍保留旧名 `philia`，正式更名的范围与时点未定；下文涉及既有代码、路径、命令和 v1 交付物的旧名，均指这份尚未改名的实现载体。
+>
+> **当前阶段（D-033）**：先同步构想、项目细节与文档，**不做新的功能实现**。用户自述构想尚不完善；前序 agent 自定内容、已实现的 v1 行为、mock 默认值和旧候选清单都只是待核对材料，不代表用户确认的产品定义，AI 不应自行补全。
+>
+> **跨工作区协作（D-034）**：不同工作区的 agent 只能通过仓库内文档和提交同步；先读 [docs/HANDOFF.md](docs/HANDOFF.md) 顶部「当前协作状态」与 [docs/DECISIONS.md](docs/DECISIONS.md) 的 D-032 起条目。
 
-> 现行状态（2026-12-23）：已从归档恢复到 `E:\philia` 并由 Codex 接管（D-029）；现在到哪了、下一步是什么见 [docs/HANDOFF.md](docs/HANDOFF.md)。
+现有代码是 Stella 总项目下已经落地的 v1 实现基线：一个 QQ 机器人 agent 框架，包含适配层、触发、可靠投递、记忆与人格的胶水层。**仅自用、私人仓库、不分发。**
+
+> 原端归档与恢复记录见 D-028/D-029；新协作端的实测结果、两端差异和当前待确认项见 [docs/HANDOFF.md](docs/HANDOFF.md)。
 > 设计规格：[docs/design-v1.md](docs/design-v1.md) ｜ 决策记录：[docs/DECISIONS.md](docs/DECISIONS.md) ｜ 任务板：[docs/tasks-v1.md](docs/tasks-v1.md) ｜ 真机冒烟：[docs/smoke-checklist.md](docs/smoke-checklist.md)
 > 新会话/换人接手：先读 [docs/INDEX.md](docs/INDEX.md) 与 [docs/HANDOFF.md](docs/HANDOFF.md)。
 
@@ -27,17 +33,17 @@ OneBot WS ──► ① Adapter ──► 总线 ──► ② Ingress/Trigger(�
 当前工作区已带恢复好的 `node_modules/`，可直接跑检查和离线演示；只有依赖缺失或要升级时才需要重装（registry/代理可达性以当时实测为准）。
 
 ```powershell
-# 全量检查：类型检查 + 编译 + 单测 + e2e（当前 Node v24.24.0 实测 245/245）
+# 全量检查：类型检查 + 编译 + 单测 + e2e（原端 Node v24.24.0、新端 Node v24.21.0 均实测 245/245）
 $env:CI='true'; pnpm check
 
 # 全链路离线演示（mock 协议端 + mock LLM，不需要真实 QQ / key）
 pnpm dev:mock
 ```
 
-真实接入（当前现场与步骤见 [docs/qq-gateway-snowluma.md](docs/qq-gateway-snowluma.md)）：
+真实接入（步骤见 [docs/qq-gateway-snowluma.md](docs/qq-gateway-snowluma.md)）。真实凭据与协议端现场是否具备**按端不同**：原端归档记录里已有本机配置；本协作包刻意未带，新端当前只能跑离线 mock。
 
 ```powershell
-# 本机已有 config.yaml / .env / .snowluma；不要提交它们
+# 仅在需要真机接入且本端已准备 SnowLuma 时创建；不要提交 config.yaml / .env / .snowluma
 Copy-Item config.example.yaml config.yaml   # 仅在新环境需要
 Copy-Item .env.example .env                 # 再填 ONEBOT_ACCESS_TOKEN / LLM_API_KEY
 pnpm build

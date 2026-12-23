@@ -1,0 +1,9 @@
+# pnpm 11 的设置文件（本仓库单包，只放设置）。
+#
+# nodeLinker: hoisted —— D-023 在本机无 symlink 权限、ESM 解析 junction 失败后选定；
+# 扁平真实目录解析稳定，现有依赖按此布局随归档恢复。改动前先在当前环境重装验证。
+nodeLinker: hoisted
+
+# 沿用 D-023 的安装脚本限制；当前 node:test + tsc 工具链不依赖 esbuild。
+allowBuilds:
+  esbuild: false

@@ -1,0 +1,142 @@
+# Philia 配置示例（复制成 config.yaml 再改；config.yaml 不入库）
+#
+# - 字符串支持 ${ENV} 和 ${ENV:-默认值}；同目录的 .env 会被自动加载（不覆盖已有环境变量）。
+# - 校验：`pnpm doctor --config config.yaml`，或启动时 zod 报错。
+# - 群默认不处理：trigger.groups 里没列出的群，只入缓冲、不调 LLM、不回复（D-006）。
+
+app:
+  name: philia
+  dataDir: data
+  logLevel: info
+  # I8：日志默认记录消息正文；私密场景可置 false 脱敏
+  logContent: true
+
+channel:
+  type: onebot11
+  # OneBot 11 协议端（当前路线 SnowLuma）正向 WS 地址。本机默认 3001。
+  url: ${ONEBOT_WS_URL:-ws://127.0.0.1:3001}
+  # 与协议端配置里的 access_token 一致；空 = 不带鉴权头
+  accessToken: ${ONEBOT_ACCESS_TOKEN:-}
+  echoTimeoutMs: 10000
+  reconnect:
+    minDelayMs: 1000
+    maxDelayMs: 30000
+    jitter: 0.2
+    # 重连后静默期，给协议端 flush 回执（§4.3）
+    quietPeriodMs: 4000
+
+trigger:
+  rulesDir: rules
+  hotReload: true
+  bufferSize: 200
+  dedupe:
+    windowMs: 300000
+    maxEntries: 4096
+  defaultPrivateProfile: private
+  profiles:
+    # 私聊：默认回，受静默时段/概率约束
+    private:
+      gate:
+        private: true
+      rules: []
+      context:
+        windowMessages: 40
+        windowChars: 12000
+        allowOlderLookup: false
+      reply:
+        atAlwaysReply: false
+        probability:
+          normal: 0.9
+        mergeWindowMs: 1500
+        maxRepliesPerHour: 60
+      silence:
+        start: "23:30"
+        end: "07:30"
+        timezone: Asia/Shanghai
+        exemptMention: false
+      delay:
+        minMs: 800
+        maxMs: 2400
+
+    # 安静群：只有 @ 我/回复我才进入规则链，概率低
+    quiet-group:
+      gate:
+        mention: true
+        replyMe: true
+      rules:
+        - prob-group
+        - quiet-hours
+      context:
+        windowMessages: 40
+        windowChars: 12000
+        allowOlderLookup: false
+      reply:
+        atAlwaysReply: false
+        probability:
+          normal: 0.05
+          mention: 0.9
+          chimeIn: 0.15
+          interject: 0.05
+        mergeWindowMs: 1500
+        maxRepliesPerHour: 5
+      silence:
+        start: "23:30"
+        end: "07:30"
+        timezone: Asia/Shanghai
+        exemptMention: false
+      delay:
+        minMs: 800
+        maxMs: 2400
+      rate:
+        perUserPerMin: 20
+        perGroupPerMin: 60
+        globalPerMin: 300
+        globalPerDay: 500
+
+  # 群号 → profile 名。没列出的群 == 不处理。
+  # 例：groups: { "123456789": quiet-group }
+  groups: {}
+
+agent:
+  # 工具循环上限（H4）
+  maxSteps: 6
+  timeoutMs: 60000
+  # 空数组 = 启用全部已注册工具；否则只启用列出的
+  enabledTools: []
+
+llm:
+  provider: openai-compatible
+  baseUrl: ${LLM_BASE_URL:-https://api.deepseek.com/v1}
+  apiKey: ${LLM_API_KEY:-}
+  model: ${LLM_MODEL:-deepseek-chat}
+  temperature: 1.1
+  maxTokens: 2048
+  timeoutMs: 60000
+
+egress:
+  maxSegments: 4
+  maxCharsPerSegment: 180
+  segmentDelayMs:
+    min: 800
+    max: 2400
+  rate:
+    perUserPerMin: 20
+    perGroupPerMin: 60
+    globalPerMin: 300
+    globalPerDay: 500
+  replyToFirstSegment: true
+
+memory:
+  # 甲 = persona + 窗口（D-014：先跑通）；乙 = 三层 + memorize（增量）
+  plan: persona-window
+  dir: data
+  personaFile: persona.md
+  retainDays: 90
+  userNotesLimit: 50
+
+policy:
+  whitelist: []
+  owners: []
+  # v1 恒 false：local.* 不注册
+  localEnabled: false
+  requireOwnerForHighRisk: true

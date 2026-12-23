@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Philia 设计决策问卷 · v1</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --text:#1f2328; --muted:#667085; --line:#e4e7ec;
+  --accent:#2563eb; --accent-soft:#eff4ff; --rec:#0f766e; --rec-soft:#ecfdf5;
+  --warn:#b45309; --warn-soft:#fffaeb; --risk:#b42318; --risk-soft:#fef3f2;
+  --chip:#f2f4f7; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1117; --panel:#161b23; --text:#e6e9ef; --muted:#94a0b2; --line:#262d39;
+    --accent:#7aa7ff; --accent-soft:#141f33; --rec:#5eead4; --rec-soft:#0f2621;
+    --warn:#fbbf24; --warn-soft:#2a2211; --risk:#fda29b; --risk-soft:#2b1413;
+    --chip:#1e2530; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 80px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1040px;margin:0 auto;padding:10px 16px}
+.title-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.title-row h1{font-size:17px;margin:0}
+.title-row .sub{color:var(--muted);font-size:12.5px}
+.progress-row{display:flex;align-items:center;gap:12px;margin-top:8px}
+.progress{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--rec));transition:width .25s}
+.progress-txt{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+
+/* buttons */
+button{font:inherit}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:6px 11px;font-size:13px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.06);color:#fff}
+.btn.ghost{background:transparent}
+.btn.small{padding:4px 9px;font-size:12px}
+.btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+/* toc */
+nav.toc{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:thin}
+nav.toc a{flex:0 0 auto;display:flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--text)}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+nav.toc a .n{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+
+/* intro */
+.intro{margin:6px 0 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.intro h2{font-size:15px;margin:0 0 6px}
+.intro p{margin:4px 0;color:var(--muted);font-size:13.5px}
+.intro ol{margin:8px 0 0;padding-left:20px;font-size:13.5px}
+.intro code{background:var(--chip);padding:1px 5px;border-radius:5px;font-size:12.5px}
+
+/* section */
+section.sec{margin:26px 0;scroll-margin-top:150px}
+.sec-title{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.sec-title .badge{font-size:11.5px;color:var(--muted);font-weight:400}
+.sec-intro{margin:0 0 12px;color:var(--muted);font-size:13px}
+.sec.hidden{display:none}
+
+/* question */
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:var(--shadow)}
+.q.hidden{display:none}
+.q-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.qid{font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 7px;letter-spacing:.03em;margin-top:2px}
+.qtext{font-weight:600;font-size:15px;flex:1;min-width:220px}
+.chip{font-size:11px;color:var(--muted);border:1px solid var(--line);background:var(--chip);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.risk{margin:8px 0 0;font-size:13px;color:var(--risk);background:var(--risk-soft);border-left:3px solid var(--risk);border-radius:6px;padding:6px 10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+@media (max-width:720px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;transition:.15s;background:transparent}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:3px;accent-color:var(--accent);flex:0 0 auto}
+.opt.rec{background:var(--rec-soft);border-color:color-mix(in srgb,var(--rec) 35%,var(--line))}
+.opt.pseudo{grid-column:1/-1;border-style:dashed;opacity:.92}
+.opt-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.opt-t{font-size:13.5px;display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}
+.star{font-size:10.5px;color:var(--rec);border:1px solid color-mix(in srgb,var(--rec) 40%,transparent);border-radius:99px;padding:0 6px;font-weight:600;white-space:nowrap}
+.opt-d{font-size:12px;color:var(--muted)}
+.lbl{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}
+textarea.ta{width:100%;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13.5px;line-height:1.55}
+textarea.ta:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:1px;border-color:var(--accent)}
+textarea.ta-sm{font-size:13px}
+.sec-extra{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:12px 16px;margin-top:4px}
+.final{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:26px;box-shadow:var(--shadow)}
+.final h2{font-size:15px;margin:0 0 6px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);background:#111827;color:#f9fafb;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:88vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-color-scheme: dark){#toast{background:#e5e7eb;color:#111827}}
+
+footer{margin-top:30px;color:var(--muted);font-size:12px;text-align:center;line-height:1.9}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="title-row">
+      <h1>Philia · 设计决策问卷</h1>
+      <span class="sub">v1 · 80 题 · 所有答案只存在本机浏览器</span>
+    </div>
+    <div class="progress-row">
+      <div class="progress"><i id="bar"></i></div>
+      <div class="progress-txt" id="ptxt">已处理 0 / 80</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" id="btnRec">按推荐一键填充</button>
+      <button class="btn" id="btnAll">全部</button>
+      <button class="btn" id="btnTodo">只看未答</button>
+      <button class="btn" id="btnJson">导出 JSON</button>
+      <button class="btn" id="btnMd">导出 Markdown</button>
+      <button class="btn" id="btnCopy">复制 JSON</button>
+      <button class="btn" id="btnImport">导入 JSON</button>
+      <button class="btn ghost" id="btnClear">清空重填</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" id="toc"></nav>
+
+  <div class="intro">
+    <h2>这个页面是干什么的</h2>
+    <p>把 Philia 还悬着、我不该替你猜的设计细节，一次性摆成选择题 + 填空题。每题的 <b>★ 推荐</b> 是我的建议和理由，但你可以选任何一项，或在「其他 / 自定义」里直接推翻它。</p>
+    <ol>
+      <li>从上到下按组填；拿不准的选「待定」，或点「先跳过」。</li>
+      <li>答案自动存在浏览器（localStorage），刷新、关页面都不丢；换电脑/清缓存前先导出。</li>
+      <li>填完点 <b>导出 JSON</b>，把 <code>philia-answers.json</code> 放回 <code>E:\philia</code>；我据此产出唯一一版设计规格和团队任务板。</li>
+      <li>「按推荐一键填充」只是帮你快速起步，填完仍可逐题改。</li>
+    </ol>
+  </div>
+
+  <main id="sections"></main>
+
+  <div class="final">
+    <h2>还有什么是上面没问到的</h2>
+    <p class="hint" style="margin:0 0 8px">任何想法、硬性约束、参考项目、你讨厌的设计，都可以写在这里。</p>
+    <textarea class="ta" id="finalText" rows="6" placeholder="比如：某个开源项目我一定要参考；某个功能必须第一版就有；某种做法我绝对不要……"></textarea>
+  </div>
+
+  <footer>
+    <div>题库版本 v1 · 80 题 · 10 组 · 生成于 2026-11-20</div>
+    <div>答案保存在本浏览器；导出文件才是交付物。页面无网络请求，可断网使用。</div>
+  </footer>
+</div>
+
+<textarea id="copyBuf" style="position:fixed;left:-9999px;top:0" aria-hidden="true"></textarea>
+<input type="file" id="fileInput" accept="application/json,.json" style="display:none">
+<div id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SRC = { survey: '勘探 · NapCat/OneBot', agent: '你的设计稿', qq: 'QQmassage 实测', gap: '现状缺口' };
+
+  var DATA = [
+    { id: 'A', title: '定位与范围', intro: '先定这层，后面的通道、可靠性、拟人化才有意义。', questions: [
+      { id: 'A1', q: '项目性质是什么', src: 'gap', rec: 'framework-app',
+        hint: '决定仓库怎么切：core 是框架，app 是第一个消费者。',
+        opts: [
+          ['framework-app', '框架 + 同一仓库的参考应用', '核心可复用；app 只做装配、CLI 与演示'],
+          ['framework-pure', '纯框架，不含可运行应用', '先做库，跑起来以后再说'],
+          ['app-only', '纯应用，先跑通再抽框架', '最快看到效果，但以后要重写'],
+          ['framework-service', '框架 + 托管服务形态', '要部署与多租户，成本高']
+        ] },
+      { id: 'A2', q: '第一优先场景是什么', src: 'survey', rec: 'group-first',
+        hint: '第一版只把一条场景做到能用，其余留接口。',
+        opts: [
+          ['group-first', '群聊参与为主、私聊基础回复', '@ / 引用触发 + 概率旁听，最贴近你的设计稿'],
+          ['private-first', '私聊陪伴为主', '收件箱语义天然不易丢，群聊后做'],
+          ['both', '两者并重，第一版都做', '工作量最大'],
+          ['archive', '消息归档与检索优先', 'Agent 只做总结与查询，不主动聊天'],
+          ['manage', '群管理助手优先', '踢 / 禁 / 公告 / 审批']
+        ] },
+      { id: 'A3', q: '机器人用什么身份', src: 'survey', rec: 'sub',
+        risk: '真人号走协议端违反用户协议，存在封号风险；自用可控，公开分发风险会放大。',
+        opts: [
+          ['sub', '一个真人小号走协议端', '能力最全：发消息、群管理、读全量'],
+          ['official', '官方 QQ Bot', '合规，但无历史、需群主开全量、限制多'],
+          ['hybrid', '两者并行：协议端读、官方 Bot 发', '折中，复杂度翻倍'],
+          ['multi', '多号 / 多协议端', '适合多群多身份']
+        ] },
+      { id: 'A4', q: '平台范围', src: 'survey', rec: 'qq-abstract',
+        opts: [
+          ['qq-abstract', 'QQ 民间协议优先，通道层抽象留位', '换协议端或加官方 Bot 时上层零改动'],
+          ['qq-only', '只做 QQ，不做通道抽象', '少一层，换端就要改'],
+          ['qq-official', '民间协议 + 官方 Bot 两条都做', '合规备援'],
+          ['agnostic', '不绑定 QQ，先做通用通道', '会脱离项目动机']
+        ] },
+      { id: 'A5', q: '和 QQmassage / mephisto 什么关系', src: 'qq', rec: 'source',
+        hint: 'QQmassage 已把本地库解析通道打通，它能补断线期消息。',
+        opts: [
+          ['source', '作为历史真相源与归档：复用解析器/数据，代码不在本仓合并', '“不丢”的现实解，且不拖慢框架'],
+          ['reference', '只作参考，不复用', '最省事，断线期只能告警'],
+          ['merge', '把 QQmassage 直接合并进本仓', '统一仓库，但会把归档工程一起带进来'],
+          ['independent', '完全独立，不接', '只做实时对话']
+        ] },
+      { id: 'A6', q: '使用范围与风险态度', src: 'gap', rec: 'personal',
+        risk: '公开分发会放大协议与合规风险；QQ 运营规范对批量留存他人内容有约束。',
+        opts: [
+          ['personal', '仅自用，接受小号协议风险', '风险可控，出问题自己承担'],
+          ['friends', '给少数朋友用', '要多账号、权限、部署'],
+          ['public', '公开产品', '合规、风控、运维都上一个量级'],
+          ['official', '只走官方合规通道', '放弃全量与历史能力']
+        ] }
+    ] },
+
+    { id: 'B', title: '通道与接入', intro: 'OneBot 契约、协议端、历史来源、安全边界。', questions: [
+      { id: 'B1', q: '协议端选哪个', src: 'survey', rec: 'llbot',
+        hint: '适配层按 OneBot 11 标准写，不按某个实现写。',
+        opts: [
+          ['llbot', 'LLBot 无头纯协议模式', 'OneBot 11 出口，不依赖 QQ 客户端'],
+          ['napcat', '存量 NapCat 实例', '主仓已终止，后续无上游修补'],
+          ['both', '兼容两者（同一 OneBot 契约）', '上层零差异；推荐做兼容'],
+          ['lagrange', 'Lagrange（Milky 出口）', '需签名服务，风险高'],
+          ['official', '官方 QQ Bot', '无历史、受限']
+        ] },
+      { id: 'B2', q: '用哪种连接形态', src: 'survey', rec: 'ws-bidi',
+        hint: '正向 WS 的 /event 不处理回执，回复必须显式调 API。',
+        opts: [
+          ['ws-bidi', '正向 WS 双向 `/`', '单连接收发，规范推荐'],
+          ['http', '仅 HTTP API + POST 上报', '回执可用，但要多端口'],
+          ['reverse', '反向 WS（协议端连我们）', '适合协议端在另一台机器'],
+          ['multi', '多路同时', '复杂度高']
+        ] },
+      { id: 'B3', q: '要不要同时开 HTTP POST 上报', src: 'survey', rec: 'off',
+        hint: '双开时协议端会先 POST、再推 WS，事件会双发，必须靠 message_id 幂等。',
+        opts: [
+          ['off', '不开', '单一事件源，天然少一路重复'],
+          ['on', '双开，靠 message_id 幂等', '多一路兜底，但要处理双发']
+        ] },
+      { id: 'B4', q: '鉴权与暴露面', src: 'survey', rec: 'env-local',
+        risk: 'token 泄露等于他人可用你的号发消息。NapCat 安全复盘建议禁止局域网外访问。',
+        opts: [
+          ['env-local', '`.env` 存 token + 只监听 127.0.0.1', '最简单，通常够安全'],
+          ['dpapi', '用 Windows DPAPI 加密存 token', '多账号/长期运行更稳'],
+          ['lan', '局域网可达（带 token）', '协议端在另一台机器'],
+          ['public', '公网暴露', '要反代、证书、限流']
+        ] },
+      { id: 'B5', q: '断线怎么判、怎么重连', src: 'survey', rec: 'hb',
+        hint: '协议端心跳默认是关的，要用得先在协议端配置里打开。',
+        opts: [
+          ['hb', '心跳 + WS ping 兜底 + 1s→30s 指数退避抖动', '判定死连最稳'],
+          ['fixed', '固定间隔重连', '简单，但有抖动/雪崩风险'],
+          ['none', '不检测，断了再说', '不可接受']
+        ] },
+      { id: 'B6', q: '有头与无头怎么组合', src: 'qq', rec: 'headless-ntqq',
+        opts: [
+          ['headless-ntqq', '协议端无头 + 本机 NTQQ 仅用于历史库', '实时靠协议端，历史靠本地库'],
+          ['headless', '只用无头协议端', '不碰本机客户端'],
+          ['headed', '需要可见客户端界面', '视觉 / UI 路线']
+        ] },
+      { id: 'B7', q: '视觉回退什么时候做', src: 'agent', rec: 'port',
+        hint: '视觉是最后手段；DOM/无障碍文本优先，OCR 其次，视觉模型兜底；接成熟库，不自研。',
+        opts: [
+          ['port', 'v1 只定义 EscalationPort + 空实现', '先留位置，接口稳定'],
+          ['playwright', 'v1 就接 Playwright（DOM/无障碍）', '网页侧立刻可用，但要维护'],
+          ['never', '永不做视觉', '只走结构化通道']
+        ] },
+      { id: 'B8', q: '历史消息从哪里来', src: 'qq', rec: 'local',
+        hint: '官方 Bot 明确无历史 API；NapCat 的离线缺口是产品决策；本地库是唯一能补断线期的路线。',
+        opts: [
+          ['local', '本地库直读 + 实时通道互补', '能补断线期与历史'],
+          ['ext', '仅 `get_group_msg_history` 扩展', '受实现限制，离线缺口仍在'],
+          ['official', '仅官方 Bot 增量', '无历史，一断线就永久空洞'],
+          ['none', '先不做历史', '只收实时']
+        ] },
+      { id: 'B9', q: '本地库什么时候接', src: 'qq', rec: 'v1',
+        hint: 'QQmassage 已有 70 MB 明文快照与 100% 干净的解析器，接入成本比重新逆向低得多。',
+        opts: [
+          ['v1', 'v1 就接（复用解析器与明文快照）', '“不丢”从第一天就有兜底'],
+          ['v02', 'v0.2 再接', '先跑通对话，历史后补'],
+          ['wait', '等 QQmassage 完成（T1 抓 key 等）', '不阻塞框架，但断线期只能告警']
+        ] },
+      { id: 'B10', q: '归档落到哪里', src: 'qq', rec: 'mephisto',
+        opts: [
+          ['mephisto', '复用 mephisto `chatlog.sqlite3`（channel=qq）', '和微信同一张归档表，查询统一'],
+          ['own', '本仓自有 SQLite 归档', '解耦，但要重写 schema'],
+          ['jsonl', 'JSONL 平铺', '够用，检索弱'],
+          ['none', '不入库，只做实时', '放弃检索']
+        ] }
+    ] },
+
+    { id: 'C', title: '不丢消息', intro: '先承认协议边界，再设计防线：进系统后不丢、不重、可追溯。', questions: [
+      { id: 'C1', q: '“绝不丢消息”承诺到什么程度', src: 'agent', rec: 'best',
+        hint: 'OneBot WS 不补断线期消息，这是协议端边界，写到承诺里。',
+        opts: [
+          ['best', '进系统后不丢不重 + 断线期用本地库尽力补', '最接近你要的效果，但边界要写明'],
+          ['insystem', '只保证“进入系统后”不丢不重', '断线期明确告警'],
+          ['warn', '仅告警，不做承诺', '最保守']
+        ] },
+      { id: 'C2', q: '事件落盘粒度', src: 'agent', rec: 'fsync',
+        opts: [
+          ['fsync', '每条 append + fsync', '最稳；聊天流量下开销可接受'],
+          ['batch', '批量 fsync', '吞吐高，崩溃可能丢几秒'],
+          ['none', '不落盘', '不可接受']
+        ] },
+      { id: 'C3', q: '入站去重窗口', src: 'agent', rec: 'window',
+        hint: '窗口从首次见到起算，重投不刷新时间，否则会被无限续命。',
+        opts: [
+          ['window', '`(chatId,message_id)` 300s / 4096，首见起算', '推荐的工程折中'],
+          ['forever', '永久去重表', '最稳，存储无界'],
+          ['config', '可配', '默认同 window']
+        ] },
+      { id: 'C4', q: '已发但没等到回执的消息怎么办', src: 'agent', rec: 'dead',
+        hint: '无法区分“没发出去”和“发出去了但回执丢了”；盲目重发可能双条。',
+        opts: [
+          ['dead', '不自动重发，进死信', '避免重复发言'],
+          ['retry', '自动重发', '可能发两条'],
+          ['manual', '人工确认后重发', '最稳但慢']
+        ] },
+      { id: 'C5', q: '重连后要不要静默一会儿', src: 'agent', rec: '3-5',
+        opts: [
+          ['3-5', '静默 3–5 秒', '给协议端留回执时间'],
+          ['none', '不静默', '快，但重复风险高'],
+          ['config', '可配']
+        ] },
+      { id: 'C6', q: '进程崩溃后未完成的事件', src: 'gap', rec: 'replay',
+        opts: [
+          ['replay', '重放未完成事件（幂等）', '崩溃不丢已受理消息'],
+          ['drop', '丢弃未完成', '简单，可能丢']
+        ] },
+      { id: 'C7', q: '死信与告警', src: 'agent', rec: 'file-owner',
+        opts: [
+          ['file-owner', '落盘死信 + owner 私聊告警', '问题可见'],
+          ['log', '仅日志', '安静，容易漏'],
+          ['autoretry', '自动重试', '可能放大问题']
+        ] },
+      { id: 'C8', q: '幂等键用什么', src: 'agent', rec: 'chat-msg',
+        opts: [
+          ['chat-msg', '`chatId + message_id`', '最贴合 QQ 事件模型'],
+          ['msg', '仅 `message_id`', '跨群理论上唯一'],
+          ['seq', '用 `message_seq`', '扩展字段，缺失时退化']
+        ] }
+    ] },
+
+    { id: 'D', title: '触发与规则', intro: '规则只判“进不进”，不做决策、不生成内容。', questions: [
+      { id: 'D1', q: '群聊默认怎么触发', src: 'agent', rec: 'mention-ambient',
+        opts: [
+          ['mention-ambient', '@ / 引用触发 + 概率旁听可开', '默认安静，想活跃时再开'],
+          ['mention', '仅 @ / 引用', '最不打扰'],
+          ['all-prob', '全量消息进概率', '存在感强，要调参'],
+          ['all-always', '全量必回', '刷屏风险']
+        ] },
+      { id: 'D2', q: '私聊默认怎么回', src: 'agent', rec: 'default',
+        opts: [
+          ['default', '默认回，但受概率与静默时段约束', '体验优先'],
+          ['always', '必回', '可能深夜也回'],
+          ['prob', '概率回', '更像真人，但容易冷场']
+        ] },
+      { id: 'D3', q: '四维概率的默认值', src: 'agent', rec: 'recommended',
+        hint: '四维：普通消息 / @ / 回复里的搭话 / 回复中被 @ 插入。',
+        opts: [
+          ['recommended', '普通 .05 / @ .90 / 搭话 .15 / 插入 .05', '先保守，跑一周再调'],
+          ['conservative', '普通 .02 / @ .80 / 搭话 .08 / 插入 .02', '更安静'],
+          ['custom', '我在备注里给四个数值']
+        ] },
+      { id: 'D4', q: '被 @ 是否必回', src: 'agent', rec: 'silence',
+        hint: '你的设计稿原则：闭嘴优先于被点名。',
+        opts: [
+          ['silence', '可被 silence 规则覆盖', '不违和'],
+          ['always', '@ 必回', '不漏，但可能出戏'],
+          ['prob', '进概率', '可能被无视']
+        ] },
+      { id: 'D5', q: '要不要二阶判官（再调一次模型判断该不该回）', src: 'agent', rec: 'v02',
+        hint: '判官超时或不可用时必须回退本地概率，不能阻塞回复。',
+        opts: [
+          ['v02', 'v0.2 再做', 'v1 用本地概率，省 token'],
+          ['v1', 'v1 就要', '多一次调用与降级逻辑'],
+          ['no', '不要', '规则足够']
+        ] },
+      { id: 'D6', q: '规则以什么形态存在', src: 'agent', rec: 'dsl-plugin',
+        opts: [
+          ['dsl-plugin', '配置 DSL + ESM 插件，热重载', '可配且可扩展'],
+          ['dsl', '仅配置 DSL', '简单，复杂逻辑写不了'],
+          ['code', '仅代码插件', '灵活，改配置要重启'],
+          ['noreload', '不热载', '改完重启']
+        ] },
+      { id: 'D7', q: '权限模型', src: 'gap', rec: 'allowlist-owner',
+        opts: [
+          ['allowlist-owner', '白名单 + owner 分级', '最稳'],
+          ['blacklist', '黑名单', '默认放开'],
+          ['group-admin', '群管理员即权限', '省事，风险高'],
+          ['none', '无权限，人人可触发', '不建议']
+        ] },
+      { id: 'D8', q: '要不要指令系统', src: 'gap', rec: 'minimal',
+        opts: [
+          ['minimal', '最小集：/help /reset /persona', '够用'],
+          ['none', '不要指令', '纯自然语言'],
+          ['more', '更多（我在备注里列）']
+        ] },
+      { id: 'D9', q: '没触发的消息要不要进上下文缓冲', src: 'agent', rec: 'all',
+        hint: '历史缓冲放在 @ 门之前，否则被判官/概率忽略的消息会让上下文断片。',
+        opts: [
+          ['all', '未触发也缓存', '理解群聊必需'],
+          ['triggered', '仅触发后缓存', '省存储，上下文薄'],
+          ['none', '不缓存', '上下文差']
+        ] },
+      { id: 'D10', q: '多个人同时说话怎么办', src: 'agent', rec: 'merge',
+        opts: [
+          ['merge', '短窗口合并、择一回应', '像真人'],
+          ['each', '逐条回', '可能连发'],
+          ['all', '都回', '刷屏']
+        ] }
+    ] },
+
+    { id: 'E', title: '频率与节奏', intro: '被动回复放开、主动写独立闸门；拟人化靠节奏与形态，不靠鼠标轨迹。', questions: [
+      { id: 'E1', q: '主动写的闸门默认值', src: 'agent', rec: 'standard',
+        hint: '参考 openclaw 系：perSender 20/min、perGroup 60/min、global 300/min。',
+        opts: [
+          ['standard', '20/min·人、60/min·群、300/min、500/日', '正常使用不会触达'],
+          ['conservative', '10 / 30 / 120、200/日', '更安全'],
+          ['custom', '我在备注里给数值']
+        ] },
+      { id: 'E2', q: '单条入站消息最多回几次', src: 'agent', rec: '5',
+        opts: [
+          ['5', '最多 5 次 / 60min', '防自问自答与纠缠'],
+          ['3', '最多 3 次', '更严'],
+          ['none', '不限', '可能纠缠']
+        ] },
+      { id: 'E3', q: '免打扰时段', src: 'agent', rec: 'night',
+        opts: [
+          ['night', '23:30–07:30（Asia/Shanghai）', '深夜降频'],
+          ['none', '不要'],
+          ['custom', '我在备注里写时段']
+        ] },
+      { id: 'E4', q: '长回复怎么拆段', src: 'agent', rec: 'sentence',
+        opts: [
+          ['sentence', '按句子边界、≤180 字、≤4 段', '最像打字'],
+          ['chars', '按字数硬切', '简单，可能切断词'],
+          ['single', '单条发', '最省事']
+        ] },
+      { id: 'E5', q: '段与段之间隔多久', src: 'agent', rec: 'random',
+        opts: [
+          ['random', '0.8–2.4s 随机', '模拟打字'],
+          ['fixed', '固定 1.5s'],
+          ['length', '按字数线性']
+        ] },
+      { id: 'E6', q: '“正在输入”要模拟吗', src: 'agent', rec: 'no',
+        hint: 'OneBot 11 没有标准的输入状态接口，只能靠延迟近似。',
+        opts: [
+          ['no', 'v1 不做，用延迟模拟', '最省事'],
+          ['alt', '用拍一拍/表情等替代', '有点怪'],
+          ['must', '必须做（想办法）', '要研究实现']
+        ] },
+      { id: 'E7', q: '表情/图片要不要混排', src: 'agent', rec: 'face',
+        opts: [
+          ['face', '允许偶尔 face', '更像真人'],
+          ['text', '纯文本', '最稳'],
+          ['image', '允许图片', '要处理媒体']
+        ] },
+      { id: 'E8', q: '被频率闸拒绝时怎么表现', src: 'agent', rec: 'silent',
+        opts: [
+          ['silent', '静默 + debug 日志', '不打扰'],
+          ['owner', '告知 owner', '可观测'],
+          ['degrade', '降级单条', '保证有回应']
+        ] },
+      { id: 'E9', q: '允许主动发起话题吗', src: 'agent', rec: 'no',
+        opts: [
+          ['no', 'v1 不要', '先做被动回复'],
+          ['schedule', '定时任务', '要调度器'],
+          ['random', '随机概率', '更像真人，风险高']
+        ] }
+    ] },
+
+    { id: 'F', title: '人格与记忆', intro: '人格不是提示词里的几行字，而是一组可检索、可注入的状态。', questions: [
+      { id: 'F1', q: '人格放哪、怎么加载', src: 'agent', rec: 'persona-md',
+        opts: [
+          ['persona-md', '`persona.md` + 配置，热加载', '简单可控'],
+          ['layered', '多文件分层（身份/风格/边界）', '便于维护'],
+          ['json', 'JSON 结构化', '可程序化'],
+          ['restart', '重启生效', '最省事']
+        ] },
+      { id: 'F2', q: '记忆用几层', src: 'agent', rec: 'three-scene',
+        hint: '身份层（我是谁）、用户模型（对面是谁）、事件记忆（发生过什么）、场景状态（此刻）。',
+        opts: [
+          ['three-scene', '身份 / 用户模型 / 事件 + 轻场景', '照你的设计稿'],
+          ['persona-window', '只 persona + 窗口', '最简'],
+          ['complex', '更复杂的状态机', '成本高']
+        ] },
+      { id: 'F3', q: '用户模型怎么更新', src: 'agent', rec: 'memorize',
+        hint: '让模型在结构化输出里带 memorize 字段，由系统在回合末写入，比“让模型自己记住”可靠。',
+        opts: [
+          ['memorize', '回合末按结构化 memorize 字段写入', '可靠闭环'],
+          ['extractor', '独立提取 Agent', '多一次调用'],
+          ['manual', '手动维护', '不自动']
+        ] },
+      { id: 'F4', q: '长期摘要什么时候做', src: 'agent', rec: 'v02',
+        opts: [
+          ['v02', 'v0.2 再做', '先窗口'],
+          ['v1', 'v1 就要', '多一条管线'],
+          ['no', '不要']
+        ] },
+      { id: 'F5', q: '记忆怎么检索', src: 'agent', rec: 'structured',
+        opts: [
+          ['structured', '结构化注入（身份 + 用户模型 + 窗口）', '不引入检索设施'],
+          ['keyword', '关键词检索', '中等'],
+          ['vector', '向量检索', '最重']
+        ] },
+      { id: 'F6', q: '跨群记忆共享吗', src: 'agent', rec: 'shared-user',
+        opts: [
+          ['shared-user', '用户模型按 QQ 号共享、事件按会话隔离', '跨群认得人'],
+          ['isolated', '全隔离', '隐私安全'],
+          ['shared-all', '全共享', '会串味']
+        ] },
+      { id: 'F7', q: '场景/情绪状态要不要', src: 'agent', rec: 'light',
+        opts: [
+          ['light', '轻量 JSON（情绪/疲劳/场景）', '够用'],
+          ['none', '不要'],
+          ['complex', '复杂状态机', '成本高']
+        ] },
+      { id: 'F8', q: '上下文预算', src: 'agent', rec: '40-12000',
+        opts: [
+          ['40-12000', '40 条 / 12000 字', '够日常'],
+          ['token', '按 token 精算', '更准，要计数'],
+          ['custom', '我在备注里给数值']
+        ] },
+      { id: 'F9', q: '记忆保留与删除', src: 'qq', rec: '90d',
+        risk: '聊天正文是隐私数据；本地记录、不进 git、可关可删。',
+        opts: [
+          ['90d', '90 天可配 + 删除指令', '隐私友好'],
+          ['forever', '永久保留', '检索全，风险大'],
+          ['custom', '我在备注里写']
+        ] }
+    ] },
+
+    { id: 'G', title: '部件与通信', intro: '这是我们真正要自己写的胶水：部件边界、事件、顺序、工具与错误隔离。', questions: [
+      { id: 'G1', q: '部件拆几个', src: 'gap', rec: 'six',
+        opts: [
+          ['six', '6 个：适配 / 管线 / 触发 / 应答 / 记忆 / 出站', '与你的设计稿一致'],
+          ['fewer', '更少（合并记忆与出站）', '轻，但耦合'],
+          ['more', '更多（拆判官/审核/调度）', '复杂']
+        ] },
+      { id: 'G2', q: '部件之间怎么通信、怎么保序', src: 'gap', rec: 'bus',
+        opts: [
+          ['bus', '进程内类型化总线 + 每会话保序', '轻且够用'],
+          ['process', '独立进程 + 队列', '可扩展，运维重'],
+          ['chain', '单函数调用链', '最简单，难插拔']
+        ] },
+      { id: 'G3', q: '工具权限模型', src: 'gap', rec: 'risk',
+        opts: [
+          ['risk', 'risk 分级 + owner 审批', '破坏性操作可控'],
+          ['auto', '全自动', '快，风险高'],
+          ['readonly', '只读', '最安全，做不了事']
+        ] },
+      { id: 'G4', q: 'v1 注册哪些工具', src: 'survey', rec: 'subset',
+        opts: [
+          ['subset', '发送 + 信息读取子集', 'v1 够用'],
+          ['moderate', '加群管（踢/禁/名片）', '要权限模型'],
+          ['full', '全量 OneBot API', '工作量大']
+        ] },
+      { id: 'G5', q: '要不要现在就把部件拆成独立 Agent 服务', src: 'gap', rec: 'inline',
+        opts: [
+          ['inline', 'v1 内聚在单进程', '简单'],
+          ['now', '现在就拆独立服务', '架构先行'],
+          ['custom', '我在备注里写']
+        ] },
+      { id: 'G6', q: '错误隔离', src: 'gap', rec: 'timeout-dlq',
+        opts: [
+          ['timeout-dlq', '超时 + 死信', '隔离单条'],
+          ['retry', '无限重试', '会拖垮'],
+          ['crash', '直接崩', '不可接受']
+        ] },
+      { id: 'G7', q: '可观测性', src: 'gap', rec: 'log-trace',
+        opts: [
+          ['log-trace', '结构化日志 + traceId + replay', '可排查'],
+          ['otel', '接 OpenTelemetry', '重'],
+          ['minimal', '最小日志', '够用']
+        ] },
+      { id: 'G8', q: '插件扩展到哪', src: 'gap', rec: 'rules',
+        opts: [
+          ['rules', 'v1 只规则插件', '先满足可插拔触发'],
+          ['tools', '加工具插件', '扩展性强'],
+          ['none', '不要插件', '硬编码']
+        ] }
+    ] },
+
+    { id: 'H', title: '模型与成本', intro: '', questions: [
+      { id: 'H1', q: '用哪家模型', src: 'gap', rec: 'deepseek',
+        opts: [
+          ['deepseek', 'DeepSeek（OpenAI 兼容）', '生态与成本都合适'],
+          ['openai', 'OpenAI', '贵'],
+          ['router', '多模型路由', '复杂'],
+          ['local', '本地模型', '隐私好，能力弱']
+        ] },
+      { id: 'H2', q: '主模型与廉价模型怎么分工', src: 'gap', rec: 'main-cheap',
+        opts: [
+          ['main-cheap', '主模型对话 + 便宜模型做摘要', '省钱'],
+          ['single', '单一模型', '简单'],
+          ['custom', '我在备注里写']
+        ] },
+      { id: 'H3', q: '生成参数', src: 'gap', rec: '1.1',
+        opts: [
+          ['1.1', '温度 1.1 可配', '更活泼'],
+          ['0.7', '温度 0.7', '更稳'],
+          ['custom', '我在备注里写']
+        ] },
+      { id: 'H4', q: '工具循环上限', src: 'gap', rec: '6',
+        opts: [ ['6', '6 步', '够一次工具链'], ['3', '3 步'], ['10', '10 步', '慢'] ] },
+      { id: 'H5', q: '要不要流式输出', src: 'gap', rec: 'no',
+        opts: [ ['no', '不要', 'QQ 短消息用不上'], ['yes', '要', '首字快'] ] },
+      { id: 'H6', q: '成本上限与降级', src: 'gap', rec: 'budget',
+        opts: [
+          ['budget', '日预算可配；超限降级或静默', '避免烧钱'],
+          ['none', '不限', '风险'],
+          ['custom', '我在备注里写']
+        ] }
+    ] },
+
+    { id: 'I', title: '工程与运维', intro: '', questions: [
+      { id: 'I1', q: '语言与运行时', src: 'gap', rec: 'ts',
+        hint: 'LLBot、OneBot 客户端生态、本机环境都在 Node 侧。',
+        opts: [
+          ['ts', 'TypeScript / Node 24', '生态齐、本机已具备'],
+          ['py', 'Python', '归档/解析生态强'],
+          ['mixed', '混合（TS 主 + Python 归档脚本）', '两头都占']
+        ] },
+      { id: 'I2', q: '仓库与包结构', src: 'gap', rec: 'pnpm-mono',
+        opts: [
+          ['pnpm-mono', 'pnpm monorepo（4–5 包）', '契约清晰'],
+          ['single', '单包', '快，后期拆'],
+          ['multi', '多仓', '重']
+        ] },
+      { id: 'I3', q: '测试怎么做', src: 'gap', rec: 'vitest',
+        opts: [
+          ['vitest', 'vitest + mock 协议端/LLM', '够用'],
+          ['nodetest', 'node:test', '零依赖'],
+          ['none', '不要测试', '不可接受']
+        ] },
+      { id: 'I4', q: '正式存储用什么', src: 'qq', rec: 'jsonl-archive',
+        opts: [
+          ['jsonl-archive', 'JSONL 状态 + 归档库', '简单'],
+          ['sqlite', '全 SQLite', '查询强'],
+          ['mephisto', '复用 mephisto 存储层', '耦合']
+        ] },
+      { id: 'I5', q: '配置格式', src: 'gap', rec: 'yaml',
+        opts: [ ['yaml', 'YAML + `${ENV}`', '可读'], ['toml', 'TOML'], ['json', 'JSON'] ] },
+      { id: 'I6', q: '仓库放哪', src: 'gap', rec: 'philia',
+        opts: [
+          ['philia', '`E:\\philia` + git init', '沿用当前工作区'],
+          ['newdir', '新目录', '隔离'],
+          ['nogit', '不建 git', '无法回滚']
+        ] },
+      { id: 'I7', q: '部署与进程守护', src: 'gap', rec: 'local-nssm',
+        opts: [
+          ['local-nssm', '本机常驻（nssm/pm2）+ 协议端容器', '适合自用'],
+          ['cloud', '云服务器', '要公网/回调'],
+          ['manual', '手动启动', '最简，易忘']
+        ] },
+      { id: 'I8', q: '日志里要不要记聊天正文', src: 'qq', rec: 'local-on',
+        risk: '正文属隐私；QQmassage 的红线同样适用：不进 git、不上传、可删。',
+        opts: [
+          ['local-on', '本地记录正文、可关、不进 git', '调试与记忆都需要'],
+          ['masked', '脱敏记录', '安全，难调试'],
+          ['none', '不记录正文', '最安全，记忆能力弱']
+        ] },
+      { id: 'I9', q: '文档与记账', src: 'gap', rec: 'chinese-decisions',
+        hint: 'QQmassage 的教训：做过的成功/失败必须写回文档，否则下次要重新考古。',
+        opts: [
+          ['chinese-decisions', '中文文档 + `DECISIONS.md` 记账 + 本地 CI 命令', '留痕最全'],
+          ['chinese', '中文文档即可'],
+          ['english', '英文文档'],
+          ['actions', '加 GitHub Actions']
+        ] }
+    ] },
+
+    { id: 'J', title: '协作方式', intro: '我们两个怎么配合。', questions: [
+      { id: 'J1', q: '要不要用 Agent Teams 并行', src: 'gap', rec: 'teams',
+        opts: [
+          ['teams', '用（3 开发 + 1 验证）', '并行快，要求契约先行'],
+          ['solo', '我单人顺序做', '慢但简单'],
+          ['custom', '我在备注里写']
+        ] },
+      { id: 'J2', q: '任务拆多细', src: 'gap', rec: '6-8',
+        opts: [
+          ['6-8', '6–8 个任务', '粒度适中'],
+          ['finer', '更细（每包一任务）', '并行度高，协调多'],
+          ['coarser', '更粗（3 个）', '简单，风险集中']
+        ] },
+      { id: 'J3', q: '我的自主度', src: 'gap', rec: 'autonomous',
+        opts: [
+          ['autonomous', '验收标准内自主', '快'],
+          ['confirm', '每个关键决定前确认', '稳，慢'],
+          ['full', '我全做，你验收', '最快']
+        ] },
+      { id: 'J4', q: '怎么验收', src: 'gap', rec: 'auto-spot',
+        opts: [
+          ['auto-spot', '自动化测试 + 你抽查', '平衡'],
+          ['user', '你全验', '慢'],
+          ['auto', '自动即可', '快']
+        ] },
+      { id: 'J5', q: '交付节奏', src: 'gap', rec: 'milestone',
+        opts: [
+          ['milestone', '按里程碑交付', '可控'],
+          ['oneshot', '一次性做完再给', '风险集中'],
+          ['custom', '我在备注里写']
+        ] }
+    ] }
+  ];
+
+  var KEY = 'philia-decisions-v1';
+  var state = load();
+  var saveTimer = null;
+
+  function blank() {
+    return { answers: {}, sections: {}, final: '', filter: 'all' };
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return blank();
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return blank();
+      return {
+        answers: d.answers && typeof d.answers === 'object' ? d.answers : {},
+        sections: d.sections && typeof d.sections === 'object' ? d.sections : {},
+        final: typeof d.final === 'string' ? d.final : '',
+        filter: d.filter === 'todo' ? 'todo' : 'all'
+      };
+    } catch (e) { return blank(); }
+  }
+  function saveNow() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { toast('无法自动保存（浏览器禁用了本地存储），请及时导出 JSON'); }
+  }
+  function saveSoon() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 250);
+  }
+
+  function getAns(id) {
+    var a = state.answers[id];
+    if (!a || typeof a !== 'object') { a = {}; state.answers[id] = a; }
+    if (typeof a.choice !== 'string') a.choice = '';
+    if (typeof a.custom !== 'string') a.custom = '';
+    if (typeof a.note !== 'string') a.note = '';
+    return a;
+  }
+  function processed(id) {
+    var a = state.answers[id] || {};
+    return !!a.choice || !!(a.custom && String(a.custom).trim());
+  }
+  function statusOf(a) {
+    if (a.choice === 'defer') return 'deferred';
+    if (a.choice === 'skip') return 'skipped';
+    return 'answered';
+  }
+  function allQuestions() {
+    var out = [];
+    for (var i = 0; i < DATA.length; i++) for (var j = 0; j < DATA[i].questions.length; j++) out.push(DATA[i].questions[j]);
+    return out;
+  }
+  var QS = allQuestions();
+
+  /* ---------- DOM helpers ---------- */
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (!Object.prototype.hasOwnProperty.call(attrs, k)) continue;
+      var v = attrs[k];
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (v !== null && v !== undefined) n.setAttribute(k, v);
+    }
+    if (kids) {
+      var arr = Array.isArray(kids) ? kids : [kids];
+      for (var i = 0; i < arr.length; i++) {
+        var c = arr[i];
+        if (c === null || c === undefined) continue;
+        n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+      }
+    }
+    return n;
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = ''; }, 2600);
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    var main = document.getElementById('sections');
+    main.innerHTML = '';
+    DATA.forEach(function (sec) {
+      var s = el('section', { class: 'sec', id: 'sec-' + sec.id });
+      s.appendChild(el('h2', { class: 'sec-title' }, [
+        sec.id + ' · ' + sec.title,
+        el('span', { class: 'badge', id: 'cnt-' + sec.id, text: '' })
+      ]));
+      if (sec.intro) s.appendChild(el('p', { class: 'sec-intro', text: sec.intro }));
+      sec.questions.forEach(function (q) { s.appendChild(renderQ(q)); });
+
+      var extra = el('div', { class: 'sec-extra' });
+      extra.appendChild(el('label', { class: 'lbl', text: '本组补充（自由填写）' }));
+      var ta = el('textarea', { class: 'ta', rows: '3', placeholder: '任何被选项漏掉的想法、约束、参考项目…' });
+      ta.value = state.sections[sec.id] || '';
+      ta.addEventListener('input', function () { state.sections[sec.id] = ta.value; saveSoon(); });
+      extra.appendChild(ta);
+      s.appendChild(extra);
+      main.appendChild(s);
+    });
+    document.getElementById('finalText').value = state.final || '';
+    renderToc();
+    updateAll();
+    applyFilter();
+  }
+
+  function renderQ(q) {
+    var a = getAns(q.id);
+    var card = el('div', { class: 'q', id: 'q-' + q.id });
+    var head = el('div', { class: 'q-head' }, [
+      el('span', { class: 'qid', text: q.id }),
+      el('span', { class: 'qtext', text: q.q }),
+      q.src ? el('span', { class: 'chip', text: SRC[q.src] || q.src }) : null
+    ]);
+    card.appendChild(head);
+    if (q.hint) card.appendChild(el('p', { class: 'hint', text: q.hint }));
+    if (q.risk) card.appendChild(el('p', { class: 'risk', text: '⚠ ' + q.risk }));
+
+    var opts = el('div', { class: 'opts' });
+    q.opts.forEach(function (o) { opts.appendChild(optRow(q, a, o[0], o[1], o[2], false)); });
+    opts.appendChild(optRow(q, a, 'defer', '待定 / 由你决定', '先记下来，等你想清楚再定', true));
+    opts.appendChild(optRow(q, a, 'skip', '先跳过', '这题暂时不答，不影响其他题', true));
+    card.appendChild(opts);
+
+    var cust = el('div', { class: 'custom' });
+    cust.appendChild(el('label', { class: 'lbl', text: '其他 / 自定义（写了以这里为准，可推翻上面的选项）' }));
+    var cta = el('textarea', { class: 'ta', rows: '2', placeholder: '写下你的方案；只写这里也算答了这题…' });
+    cta.value = a.custom || '';
+    cta.addEventListener('input', function () {
+      a.custom = cta.value;
+      updateAll(); saveSoon();
+    });
+    cust.appendChild(cta);
+    card.appendChild(cust);
+
+    var note = el('div', { class: 'note' });
+    note.appendChild(el('label', { class: 'lbl', text: '备注（可选）' }));
+    var nta = el('textarea', { class: 'ta ta-sm', rows: '1', placeholder: '补充条件、数值、边界…' });
+    nta.value = a.note || '';
+    nta.addEventListener('input', function () { a.note = nta.value; saveSoon(); });
+    note.appendChild(nta);
+    card.appendChild(note);
+
+    return card;
+  }
+
+  function optRow(q, a, value, title, desc, pseudo) {
+    var lab = el('label', { class: 'opt' + (pseudo ? ' pseudo' : '') + (q.rec === value ? ' rec' : '') });
+    var input = el('input', { type: 'radio', name: 'opt-' + q.id, value: value });
+    input.checked = a.choice === value;
+    input.addEventListener('change', function () {
+      a.choice = value;
+      updateAll(); saveNow();
+    });
+    lab.appendChild(input);
+    var body = el('span', { class: 'opt-body' });
+    var line = el('span', { class: 'opt-t' });
+    line.appendChild(document.createTextNode(title));
+    if (q.rec === value) line.appendChild(el('b', { class: 'star', text: '★ 推荐' }));
+    body.appendChild(line);
+    if (desc) body.appendChild(el('span', { class: 'opt-d', text: desc }));
+    lab.appendChild(body);
+    return lab;
+  }
+
+  function renderToc() {
+    var nav = document.getElementById('toc');
+    nav.innerHTML = '';
+    DATA.forEach(function (sec) {
+      var a = el('a', { href: '#sec-' + sec.id }, [
+        document.createTextNode(sec.id + ' ' + sec.title),
+        el('span', { class: 'n', id: 'toc-' + sec.id, text: '' })
+      ]);
+      nav.appendChild(a);
+    });
+  }
+
+  function updateAll() {
+    var done = 0;
+    for (var i = 0; i < QS.length; i++) if (processed(QS[i].id)) done++;
+    var total = QS.length;
+    document.getElementById('ptxt').textContent = '已处理 ' + done + ' / ' + total;
+    document.getElementById('bar').style.width = (total ? (done / total * 100) : 0) + '%';
+    DATA.forEach(function (sec) {
+      var d = 0;
+      sec.questions.forEach(function (q) { if (processed(q.id)) d++; });
+      var s = document.getElementById('cnt-' + sec.id);
+      if (s) s.textContent = d + '/' + sec.questions.length;
+      var t = document.getElementById('toc-' + sec.id);
+      if (t) t.textContent = d + '/' + sec.questions.length;
+    });
+    document.getElementById('btnAll').classList.toggle('active', state.filter === 'all');
+    document.getElementById('btnTodo').classList.toggle('active', state.filter === 'todo');
+  }
+
+  function applyFilter() {
+    DATA.forEach(function (sec) {
+      var anyVisible = false;
+      sec.questions.forEach(function (q) {
+        var card = document.getElementById('q-' + q.id);
+        if (!card) return;
+        var show = state.filter === 'all' || !processed(q.id);
+        card.classList.toggle('hidden', !show);
+        if (show) anyVisible = true;
+      });
+      var s = document.getElementById('sec-' + sec.id);
+      if (s) s.classList.toggle('hidden', !anyVisible);
+    });
+  }
+
+  /* ---------- export ---------- */
+  function buildExport() {
+    var answers = {}, unanswered = [], freeform = { perSection: {}, final: state.final || '' };
+    DATA.forEach(function (sec) {
+      sec.questions.forEach(function (q) {
+        var a = state.answers[q.id] || {};
+        if (!processed(q.id)) { unanswered.push(q.id); return; }
+        var hasCustom = !!(a.custom && String(a.custom).trim());
+        answers[q.id] = {
+          choice: hasCustom ? 'other' : (a.choice || 'other'),
+          custom: a.custom || '',
+          note: a.note || '',
+          status: statusOf(a),
+          picked: hasCustom && a.choice && a.choice !== 'other' ? a.choice : ''
+        };
+      });
+    });
+    Object.keys(state.sections).forEach(function (k) {
+      if (String(state.sections[k] || '').trim()) freeform.perSection[k] = state.sections[k];
+    });
+    return { version: 1, exportedAt: new Date().toISOString(), answers: answers, unanswered: unanswered, freeform: freeform };
+  }
+
+  function optLabel(q, value) {
+    for (var i = 0; i < q.opts.length; i++) if (q.opts[i][0] === value) return q.opts[i][1];
+    if (value === 'defer') return '待定 / 由你决定';
+    if (value === 'skip') return '先跳过';
+    if (value === 'other') return '其他 / 自定义';
+    return value || '（未选）';
+  }
+
+  function buildMarkdown() {
+    var d = buildExport();
+    var lines = [];
+    lines.push('# Philia 设计决策问卷 · 回答');
+    lines.push('');
+    lines.push('- 导出时间：' + d.exportedAt);
+    lines.push('- 已答：' + Object.keys(d.answers).length + ' / ' + QS.length);
+    if (d.unanswered.length) lines.push('- 未答：' + d.unanswered.join('、'));
+    lines.push('');
+    DATA.forEach(function (sec) {
+      var any = false;
+      var buf = [];
+      sec.questions.forEach(function (q) {
+        var a = d.answers[q.id];
+        if (!a) return;
+        any = true;
+        buf.push('### ' + q.id + ' ' + q.q);
+        buf.push('- 选择：' + optLabel(q, a.choice) + '（' + a.choice + '）');
+        if (a.custom && String(a.custom).trim()) buf.push('- 自定义：' + String(a.custom).replace(/\n/g, ' '));
+        if (a.note && String(a.note).trim()) buf.push('- 备注：' + String(a.note).replace(/\n/g, ' '));
+        if (a.status !== 'answered') buf.push('- 状态：' + a.status);
+        buf.push('');
+      });
+      if (any) {
+        lines.push('## ' + sec.id + ' ' + sec.title);
+        lines.push('');
+        lines = lines.concat(buf);
+      }
+      var sup = d.freeform.perSection[sec.id];
+      if (sup) { lines.push('> 本组补充：' + String(sup).replace(/\n/g, ' ')); lines.push(''); }
+    });
+    if (d.freeform.final) { lines.push('## 其他补充'); lines.push(''); lines.push(d.freeform.final); lines.push(''); }
+    return lines.join('\n');
+  }
+
+  function download(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || 'application/octet-stream' });
+      var url = URL.createObjectURL(blob);
+      var a = el('a', { href: url, download: name });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    } catch (e) { toast('下载失败，请用“复制 JSON”'); }
+  }
+
+  function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('已复制到剪贴板'); }, fallback);
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    fallback();
+    function fallback() {
+      var buf = document.getElementById('copyBuf');
+      buf.value = text;
+      buf.select();
+      try { document.execCommand('copy'); toast('已复制到剪贴板'); }
+      catch (e2) { toast('复制失败，请手动选择文本'); }
+    }
+  }
+
+  function importJson(text) {
+    var d;
+    try { d = JSON.parse(text); } catch (e) { toast('不是合法的 JSON'); return; }
+    if (!d || typeof d !== 'object' || !d.answers || typeof d.answers !== 'object') { toast('缺少 answers 字段'); return; }
+    Object.keys(d.answers).forEach(function (id) {
+      var inc = d.answers[id] || {};
+      var a = getAns(id);
+      var incChoice = typeof inc.choice === 'string' ? inc.choice : '';
+      if (incChoice === 'other' && typeof inc.picked === 'string' && inc.picked) incChoice = inc.picked;
+      if (incChoice) a.choice = incChoice;
+      a.custom = typeof inc.custom === 'string' ? inc.custom : a.custom;
+      a.note = typeof inc.note === 'string' ? inc.note : a.note;
+    });
+    if (d.freeform) {
+      if (d.freeform.final) state.final = d.freeform.final;
+      var ps = d.freeform.perSection || {};
+      Object.keys(ps).forEach(function (k) { state.sections[k] = ps[k]; });
+    }
+    saveNow();
+    render();
+    var n = Object.keys(d.answers).length;
+    toast('已导入 ' + n + ' 题答案');
+  }
+
+  /* ---------- wiring ---------- */
+  function init() {
+    document.getElementById('btnAll').addEventListener('click', function () { state.filter = 'all'; saveSoon(); updateAll(); applyFilter(); });
+    document.getElementById('btnTodo').addEventListener('click', function () { state.filter = 'todo'; saveSoon(); updateAll(); applyFilter(); });
+
+    document.getElementById('btnRec').addEventListener('click', function () {
+      var n = 0, skipped = 0;
+      QS.forEach(function (q) {
+        if (processed(q.id)) return;
+        if (!q.rec) { skipped++; return; }
+        getAns(q.id).choice = q.rec;
+        n++;
+      });
+      var y = window.pageYOffset || 0;
+      saveNow();
+      render();
+      if (typeof window.scrollTo === 'function') { try { window.scrollTo(0, y); } catch (e) { /* ignore */ } }
+      toast('已按推荐填充 ' + n + ' 题' + (skipped ? '（' + skipped + ' 题无推荐）' : '') + '，可逐题修改');
+    });
+
+    document.getElementById('btnJson').addEventListener('click', function () {
+      download('philia-answers.json', JSON.stringify(buildExport(), null, 2), 'application/json');
+      toast('已导出 philia-answers.json');
+    });
+    document.getElementById('btnMd').addEventListener('click', function () {
+      download('philia-answers.md', buildMarkdown(), 'text/markdown');
+      toast('已导出 philia-answers.md');
+    });
+    document.getElementById('btnCopy').addEventListener('click', function () {
+      copyText(JSON.stringify(buildExport(), null, 2));
+    });
+    document.getElementById('btnImport').addEventListener('click', function () {
+      document.getElementById('fileInput').click();
+    });
+    document.getElementById('fileInput').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () { importJson(String(r.result || '')); e.target.value = ''; };
+      r.readAsText(f, 'utf-8');
+    });
+    document.getElementById('btnClear').addEventListener('click', function () {
+      if (!confirm('清空全部答案与填空？此操作不可撤销（建议先导出）。')) return;
+      state = blank();
+      saveNow(); render();
+      toast('已清空');
+    });
+    document.getElementById('finalText').addEventListener('input', function (e) {
+      state.final = e.target.value; saveSoon();
+    });
+
+    window.addEventListener('beforeunload', function () { saveNow(); });
+    render();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

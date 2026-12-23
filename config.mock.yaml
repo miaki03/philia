@@ -1,0 +1,108 @@
+# dev:mock 用配置：mock 协议端 + mock LLM，全离线跑通链路。
+# 用法：pnpm dev:mock（会自动起 mock 协议端，不需要真实 QQ / 协议端 / LLM key）
+# 真实接入时用 config.example.yaml 复制出 config.yaml。
+
+app:
+  name: philia-mock
+  dataDir: data
+  logLevel: debug
+  logContent: true
+
+channel:
+  type: onebot11
+  # dev:mock 会在进程内起 mock 协议端并覆盖这个地址；填一个占位值让 schema 通过
+  url: ws://127.0.0.1:3901
+  accessToken: ''
+  echoTimeoutMs: 5000
+  reconnect:
+    minDelayMs: 50
+    maxDelayMs: 500
+    jitter: 0
+    quietPeriodMs: 50
+
+trigger:
+  rulesDir: rules
+  hotReload: false
+  bufferSize: 50
+  dedupe:
+    windowMs: 300000
+    maxEntries: 1024
+  defaultPrivateProfile: private
+  profiles:
+    private:
+      gate:
+        private: true
+      rules: []
+      context:
+        windowMessages: 20
+        windowChars: 4000
+        allowOlderLookup: false
+      reply:
+        probability:
+          normal: 1
+        mergeWindowMs: 0
+        maxRepliesPerHour: 100
+      delay:
+        minMs: 0
+        maxMs: 0
+    mock-group:
+      gate:
+        mention: true
+        replyMe: true
+      rules:
+        - prob-group
+      context:
+        windowMessages: 20
+        windowChars: 4000
+        allowOlderLookup: false
+      reply:
+        probability:
+          normal: 1
+        mergeWindowMs: 0
+        maxRepliesPerHour: 100
+      delay:
+        minMs: 0
+        maxMs: 0
+  groups:
+    # dev:mock 注入的群消息用这个群号
+    "10001": mock-group
+
+agent:
+  maxSteps: 4
+  timeoutMs: 10000
+  enabledTools: []
+
+llm:
+  provider: openai-compatible
+  baseUrl: https://example.invalid/v1
+  apiKey: ''
+  model: mock-model
+  temperature: 1.1
+  maxTokens: 512
+  timeoutMs: 5000
+
+egress:
+  maxSegments: 4
+  maxCharsPerSegment: 180
+  segmentDelayMs:
+    min: 0
+    max: 0
+  rate:
+    perUserPerMin: 100
+    perGroupPerMin: 100
+    globalPerMin: 300
+    globalPerDay: 500
+  replyToFirstSegment: true
+
+memory:
+  plan: persona-window
+  dir: data
+  personaFile: persona.md
+  retainDays: 90
+  userNotesLimit: 50
+
+policy:
+  whitelist: []
+  owners: []
+  localEnabled: false
+  requireOwnerForHighRisk: true

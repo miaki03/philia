@@ -1,6 +1,8 @@
-# 工作记录
+# 遗留工作区临时工作记录（2026-12-11）
 
-> 临时记录文件（工作区根）。多 agent/多设备工作流方案尚待用户拍板，落地后本文件并入正式 docs 结构。
+> **归档说明（2026-12-23 接管整理）**：本文原是归档后留在根目录的临时 `工作记录.md`，现原文移入 `docs/archive/` 保存，不改写当时的 DSH 环境事实。
+> 文中提到的根目录 `IMG_1796639433698.jpg` 已改名移到 `docs/design/stella-agent-mindmap.jpg`，整理稿见 `docs/design/stella-agent-outline.md`；`.ocr-tmp/ocr.txt` 的原始草稿移到 `docs/archive/legacy-workspace-session-ocr.txt`，临时切片已清理。
+> 后两节记录的“工作区首次入库”是仅含文档/图片的临时 SHA-256 仓库；2026-12-23 已把归档原项目的 10 次提交与两个标签翻译导入并合并，现状见 `docs/HANDOFF.md` 与 D-029。
 
 ## 2026-12-11 补完模型视觉输入声明
 

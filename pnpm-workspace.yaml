@@ -7,3 +7,8 @@ nodeLinker: hoisted
 # 沿用 D-023 的安装脚本限制；当前 node:test + tsc 工具链不依赖 esbuild。
 allowBuilds:
   esbuild: false
+
+# 预装依赖随协作包/离线目录移动时，node_modules/.modules.yaml 里仍是安装时的绝对路径。
+# 关闭 pnpm 11 运行脚本前的自动 install 检查，让 pnpm check/dev:mock 可直接用随包
+# node_modules 从任意解压位置离线运行（D-031）。需要安装时仍可显式执行 pnpm install。
+verifyDepsBeforeRun: false

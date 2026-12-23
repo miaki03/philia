@@ -2,11 +2,12 @@
 
 > 每完成一个里程碑更新本文件。目标：任何人/新会话/新 agent 读完这一份就能接手。最近更新：**2026-12-23，接管恢复后**。
 
-## 现状（2026-12-23：已恢复并由 Codex 接管，D-029/D-030）
+## 现状（2026-12-23：已恢复并由 Codex 接管，D-029/D-030/D-031）
 
 - **活动工作区已恢复**：`E:\philia` 从 `E:\philia-archive\philia-20261211.zip` 解包恢复（包内前缀 `philia/` 已剥掉；归档里乱码的两处中文文件名已按 GBK 还原）。归档 zip 保持只读冷备份，大小 424,351,621 字节，恢复前后 SHA-256 一致：`42BA67CE133772B4AD8FDC3324D1BCCB875366E52B6108FFAECB28E2AEF94550`。**不要再把 zip 直接解压覆盖活动工作区**。
 - **代码阶段**：v1 的 T1–T6 全完成。当前 Codex 环境（Node v24.24.0 + pnpm 11.25.0）实测 `$env:CI='true'; pnpm check` **245/245 通过**（单元 226 + e2e 19）；`pnpm dev:mock` 全链路通过：注入群消息 → 触发 → 工具调用 → 拆段 send → ack → 会话流落盘。测试用的临时 `data/` 已在整理时清掉。
 - **接管时修了一个测试隔离问题（D-030）**：Node v24.24.0 下首跑是 244/245，因为 e2e 的 `startApp` 默认加载仓库真实 `.env`，把 `ONEBOT_ACCESS_TOKEN` 写进同进程 `process.env`，污染 `configWarnings` 单测。现在 `StartAppOptions` 支持 `envFile?: string | false`，e2e 脚手架传 `envFile: false`；生产启动默认行为未变。
+- **协作包离线可重定位（D-031）**：`pnpm-workspace.yaml` 设 `verifyDepsBeforeRun: false`。pnpm 11.25 在复制后的目录运行脚本会因 `node_modules` 内记录原端绝对路径而自动尝试 `pnpm install`；关闭检查后，随包携带的依赖可从任意解压位置直接跑 `pnpm check` / `pnpm dev:mock`。改依赖后仍需显式 `pnpm install`。
 - **项目文档/素材已整理**：根目录临时 `工作记录.md` 移入 `docs/archive/legacy-workspace-session.md`（原始 OCR 草稿一并归档）；根目录设计图改名移到 `docs/design/stella-agent-mindmap.jpg`，并整理出 [design/stella-agent-outline.md](design/stella-agent-outline.md)（未来构想，未排期）；`.ocr-tmp/` 临时切片已删；已弃用的 `.llbot/` 发行包从活动工作区移除（归档 zip 里仍保留）；`.dsh-write-probe` 已删。`AGENTS.md`、`README.md`、本文件、`INDEX` 与根目录 `归档说明.md` 已对齐当前状态。
 - **本机运行现场**：`node_modules/`、`.pnpm-store/`、`.snowluma/`、`config.yaml`、`.env`、`.npmrc` 已恢复。`.env` 里 `ONEBOT_ACCESS_TOKEN` 已填（不展示），`LLM_API_KEY` 仍为空；`.snowluma/启动SnowLuma.bat` 与 `.snowluma/app/config/onebot.json` 已就位。接管检查时 **SnowLuma、QQ、Philia 均未运行**，本机 3001/5099/3080/3081 均无监听。
 - **真机结论未变**：代码与离线故障剧本完成，真实 SnowLuma + DeepSeek 的联调还没跑通；不能把 mock 通过当作真机通过。
@@ -32,7 +33,7 @@
 | 接管代理 | Codex desktop；shell Windows PowerShell 7.7 |
 | Node | v24.24.0（Codex 自带运行时；满足 `>=24`） |
 | pnpm | 11.25.0；依赖已恢复，本轮未重装、未复测 registry |
-| 工具链 | 沿用 D-023：`node:test` + `tsc`；`nodeLinker: hoisted`；`pnpm check` 在本环境正常运行，未见旧 DSH 的 `spawn EPERM` |
+| 工具链 | 沿用 D-023：`node:test` + `tsc`；`nodeLinker: hoisted`；D-031：`verifyDepsBeforeRun: false` 让预装依赖离线可重定位；`pnpm check` 在本环境正常运行，未见旧 DSH 的 `spawn EPERM` |
 | 测试 | `pnpm test` = `node --test --test-isolation=none --test-force-exit "dist/test/**/*.test.js"`；全量用 `pnpm check`（含 typecheck/build） |
 | Git | 2.55.0.windows.5；`user.name=miaki03`；SHA-256 仓库；Codex 沙箱默认只读 `.git`，写对象/提交需按审批机制提权（本次导入与提交已获准） |
 | 磁盘 | E: 恢复并清理后约 63.3 GB 可用（实测时点） |

@@ -72,6 +72,7 @@ node dist/src/app/tail.js --limit 100              # 回放结构化日志
 - 测试用 `node:test` + `node:assert/strict`（**不是** vitest；D-023 的工具链选择继续沿用，当前 Codex 环境已实测）。
 - `pnpm check` = `tsc --noEmit && tsc -p tsconfig.build.json && node --test --test-isolation=none "dist/test/**/*.test.js"`。
 - 测试必须隔离本机 `.env`（D-030）；e2e 启动应用时传 `envFile: false`。
+- 预装依赖可随协作包离线移动（D-031）：`pnpm-workspace.yaml` 关闭 pnpm 运行脚本前的自动依赖检查；显式重装/升级仍用 `pnpm install`。
 - 改动必须记账：决策进 `DECISIONS.md`，进度进 `PROGRESS.md`，里程碑更新 `HANDOFF.md`。
 
 ## 安全与隐私

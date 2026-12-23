@@ -16,7 +16,7 @@
 
 - 活动仓库 `E:\philia\.git` 是 **SHA-256** 仓库，`origin` = `git@github-mephisto:miaki03/philia.git`（SSH 别名）。
 - 归档原 `.git` 是 SHA-1、没有 remote，含原始 10 次提交与两个附注标签。接管时用 `git fast-export | git fast-import` 翻译导入活动仓库，再把当前文档线与导入线合并到 `main`；原始 zip 中仍保留未经改动的原对象库。
-- 本地记录：接管前 `main` / `origin/main` = `1f4f443`（仅文档两次提交）；导入的归档原始 main = `dc2edb8`（原 `249a455`）。**接管整理提交只在本地，尚未 push/fetch；origin 上的远端实际是否变化未复测。**
+- 远端已同步（2026-12-23）：`git push --atomic origin main refs/tags/design-baseline-v1 refs/tags/v1.0.0` 成功，首轮快进把 `main` 从 `1f4f443` 推到 `e98e450d84564d2228a974cd40f6c61834d1b76a3b7b2bfef7f3a8b60515a210`；GitHub 上该 main 与两个附注标签及其指向提交均已核对与本地一致。接管前远端只有文档两次提交，本次无强推；导入的归档原始 main 仍是 `dc2edb8`（原 `249a455`）。同步后的这条记账提交随后按普通快进推送，最新 OID 以 `git rev-parse HEAD` / `origin/main` 为准。
 - 标签已导入并指向翻译后的提交（树内容一致，OID 因对象格式改变而不同）：
 
 | 标签 | 归档原提交（SHA-1） | 活动仓库提交（SHA-256） | 含义 |
@@ -71,13 +71,12 @@
 
 1. **真机联调（需要用户参与登录/密钥）**：按 [qq-gateway-snowluma.md](qq-gateway-snowluma.md) 操作——把 DeepSeek key 填进本机 `.env` 的 `LLM_API_KEY`；由用户在桌面双击 `E:\philia\.snowluma\启动SnowLuma.bat` 并登录 QQ 小号。随后读 `.snowluma/app/logs/snowluma.log` 确认 OneBot WS 3001 在监听、账号已注入；跑 `node dist/src/app/doctor.js --config config.yaml --probe`、`pnpm dev`，按 [smoke-checklist.md](smoke-checklist.md) 先验私聊，再绑群，逐项留证据。
 2. **v0.2 候选（按用户优先级，未开工）**：持久化去重、历史补账（QQmassage）、记忆乙档（三层 + memorize）、摘要/检索、后台面板、成本闸、F10 内存重试队列。`docs/design/stella-agent-outline.md` 是多角色长期构想，尚未映射为 Philia v1 需求或排期。
-3. **远端同步（待用户决定）**：若要把恢复后的完整项目与标签推到 GitHub，应先确认仓库可见性与历史替换范围；当前本地 `main` 以原 `1f4f443` 为第一父，可快进推送，本次未执行。
 
 ## 未决 / 风险
 
 - **未决/阻塞真机**：`LLM_API_KEY` 为空；SnowLuma 未启动、QQ 小号未登录/未注入；C1 承诺文案；记忆甲/乙切换时点；本地库补账接入；F5 真·双开只能真机验（e2e 用重复投递近似）。
 - **风险**：协议端版本与 QQ 风控；QQmassage 的 key 抓取需要管理员+登录态；去重非持久（重启窗口清零，靠 outbox 兜底）；SnowLuma 自带 Node 的 IPC/fork 在当前 Codex 沙箱内能否启动**未实测**，先按桌面双击路线走。
-- **Git**：origin 未更新；旧 SHA-1 文档命令只在归档原 `.git` 有效；不要强推覆盖远端，除非用户明确要求。
+- **Git**：`origin/main` 已与本地 `main` 同步，两个标签也已上传；之后同步优先普通 `pull --ff-only` / `push`，不要强推或改写已上传历史；旧 SHA-1 文档命令只在归档原 `.git` 有效。
 - **本机杂物**：`.tmp/` 是 gitignore 的本地调试目录（归档带来的 SnowLuma 探针脚本仍在，可按需清）；`.npmrc` 只在本机，不入库；`data/` 运行时生成、不入库，含聊天内容时勿外发。
 
 ## 恢复方式

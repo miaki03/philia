@@ -3,6 +3,10 @@
 > 追加式，只加不改。每条格式：
 > `YYYY-MM-DD HH:mm | 任务 | 做了什么 | 改了哪些文件 | 怎么验证 | 遗留`
 
+## 2026-12-24
+
+- `2026-12-24 16:50 | 把跨工作区同步提交到共享远端 main | 用户明确指示“你得提交远程仓库”。① 本端原 origin 的 SSH 别名 github-mephisto 不可解析，Git Credential Manager 也无现成 GitHub 凭据；改经本机代理走 GitHub HTTPS，先只读 ls-remote/fetch，发现远端 main 已在 11b7694（含原端 743a09d、11b7694 的远端同步/交接完成记录），与本地 e98e450 基线分叉；② 保留远端两条历史，将本端原 b16b0d1 重放到 11b7694 之后得到 c96cf99（解决 HANDOFF/PROGRESS 冲突：保留原端交接完成与不再刷新协作包，同时保留新端 D-032～D-034 与导图记录）；③ 本端本地 origin URL 改为 https://github.com/miaki03/philia.git，用户在本机浏览器完成 GitHub 授权后执行普通 git push origin main，远端 11b7694..c96cf99 快进成功；git ls-remote 回读 c96cf99a0430423721536585e6005533781061b5375328a5def0d6a5596cc6da 与本地一致；随后本记账提交继续普通快进推送。 | docs/HANDOFF.md, docs/PROGRESS.md；远端 refs/heads/main；本端 .git/config（origin URL，属本地配置不入库） | push exit 0；git status -sb 为 ## main...origin/main；远端回读与本地一致；无强推、未改标签或业务代码；本轮仍为文档同步 | 其他工作区可直接 pull --ff-only 获取 c96cf99 及后续提交；原端已确认交接完成、协作包不再刷新；D-032～D-034 继续生效；正式改名与用户构想细节仍待确认 `
+
 ## 2026-12-23
 
 - `2026-12-23 20:35 | 同步交接状态（纠偏） | 用户澄清："不用再生成协作包了，我已经完成交接了，我是让你同步状态。" 据此记录：用户已完成向另一个协作端的交接，桌面协作包只是交接产物，原端不再重建/刷新/维护；已停止一切打包工作。此前误把"同步"理解为远端同步与刷新协作包：git 推送已把 main 与两个标签同步到 origin（main `743a09d`），桌面 zip 也在澄清前被刷新过一次；这些既成事实不撤回，但之后不再操作协作包。 | `docs/HANDOFF.md`, `docs/PROGRESS.md` | 以用户明确澄清为准；HANDOFF 现状新增交接状态；工作区 git 干净 | 不再生成/刷新协作包；后续"同步状态"只更新项目记录并按需普通 git 同步；真机联调/密钥仍待用户 `

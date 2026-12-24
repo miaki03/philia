@@ -33,7 +33,7 @@ OneBot WS ──► ① Adapter ──► 总线 ──► ② Ingress/Trigger(�
 当前工作区已带恢复好的 `node_modules/`，可直接跑检查和离线演示；只有依赖缺失或要升级时才需要重装（registry/代理可达性以当时实测为准）。
 
 ```powershell
-# 全量检查：类型检查 + 编译 + 单测 + e2e（原端 Node v24.24.0、新端 Node v24.21.0 均实测 245/245）
+# 全量检查：类型检查 + 编译 + 单测 + e2e + 同步脚本测试（应用 245/245；同步脚本 11/11）
 $env:CI='true'; pnpm check
 
 # 全链路离线演示（mock 协议端 + mock LLM，不需要真实 QQ / key）
@@ -57,6 +57,23 @@ node dist/src/app/doctor.js --config config.yaml   # 配置/规则/数据目录/
 node dist/src/app/tail.js --limit 100              # 回放结构化日志
 ```
 
+## 仓库同步（脚本阀门）
+
+同步与验证由 `scripts/repo-sync.mjs` 执行，不靠临场推理或手工拼 `git push/pull`：
+
+```powershell
+pnpm sync          # 抓取后：落后则 fast-forward；领先则先过 pnpm check 再 push；一致则 no-op；分叉/脏树停止
+pnpm sync:status   # 报告 clean/dirty、ahead/behind、真实远端 HEAD、hooks 状态（只读）
+pnpm sync:verify   # 严格核对工作树干净、hooks 已启用、local HEAD == origin/main == 真实远端 HEAD
+pnpm sync:hooks    # 每个新克隆启用一次；sync/push 也会自动启用仓库内 .githooks/pre-push
+pnpm test:sync     # 临时 git 仓库测试同步/验证/分叉/强推保护（当前 11 项）
+```
+
+- 退出码：`0` 成功；`1` 用法；`2` 状态不满足（脏树/未启用 hooks 等）；`3` 分叉或方向冲突；`4` 验证阀门拒绝；`5` 同步/远端/推送后校验失败。
+- `sync` 永不 force、永不自动 merge/rebase/stash；验证失败或推送后远端核对不一致都会以非零退出。
+- 已启用 `.githooks/pre-push` 时，直接 `git push` 也会被阀门检查：拒绝删除远端引用、非快进/强推、脏工作树，并运行默认 `pnpm check`（可用 `STELLA_SYNC_CHECK` 覆盖；`--no-check` 是显式、会告警的绕过）。
+- 完整选项与退出码以 `node scripts/repo-sync.mjs --help` 为准；`pnpm check` 已包含 `pnpm test:sync`。
+
 ## 目录
 
 | 目录 | 内容 | 原任务归属 |
@@ -69,6 +86,8 @@ node dist/src/app/tail.js --limit 100              # 回放结构化日志
 | `src/agent/` `src/memory/` `src/policy/` | LLM 循环+工具 / 记忆三层 / 授权 | T4 |
 | `src/app/` | main / doctor / tail / dev:mock（装配） | T5 |
 | `rules/` | 触发规则插件（ESM，热重载） | 配置 |
+| `scripts/` | 仓库同步/验证脚本及临时仓库测试 | 运维 |
+| `.githooks/` | Git pre-push 阀门（`pnpm sync:hooks` 启用） | 运维 |
 | `test/` | 单测（node:test）+ mock 协议端/时钟/LLM + e2e | 各自 |
 | `docs/` | 设计、决策、任务板、进度、交接、接管整理的设计资料 | 全部 |
 
@@ -76,7 +95,7 @@ node dist/src/app/tail.js --limit 100              # 回放结构化日志
 
 - TypeScript / Node 24，ESM，strict；import 带 `.js` 后缀。
 - 测试用 `node:test` + `node:assert/strict`（**不是** vitest；D-023 的工具链选择继续沿用，当前 Codex 环境已实测）。
-- `pnpm check` = `tsc --noEmit && tsc -p tsconfig.build.json && node --test --test-isolation=none "dist/test/**/*.test.js"`。
+- `pnpm check` = 上述类型检查/编译/应用测试，再执行 `pnpm test:sync` 的同步脚本测试。
 - 测试必须隔离本机 `.env`（D-030）；e2e 启动应用时传 `envFile: false`。
 - 预装依赖可随协作包离线移动（D-031）：`pnpm-workspace.yaml` 关闭 pnpm 运行脚本前的自动依赖检查；显式重装/升级仍用 `pnpm install`。
 - 改动必须记账：决策进 `DECISIONS.md`，进度进 `PROGRESS.md`，里程碑更新 `HANDOFF.md`。

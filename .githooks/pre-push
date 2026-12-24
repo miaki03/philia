@@ -1,0 +1,7 @@
+#!/bin/sh
+# Stella pre-push valve. Installed via: pnpm sync:hooks
+HOOK_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+case "$HOOK_DIR" in
+  /[A-Za-z]/*) HOOK_DIR=$(cd -- "$HOOK_DIR" && pwd -W 2>/dev/null || printf '%s' "$HOOK_DIR") ;;
+esac
+exec node "$HOOK_DIR/../scripts/repo-sync.mjs" hook pre-push

@@ -45,7 +45,7 @@ async function main(): Promise<number> {
     lines.push(text);
   };
 
-  add('=== Philia 自检 ===');
+  add('=== Stella 自检 ===');
   add(`配置文件: ${configPath}`);
   add(`app: name=${config.app.name} dataDir=${config.app.dataDir} logLevel=${config.app.logLevel} logContent=${config.app.logContent}`);
   add(

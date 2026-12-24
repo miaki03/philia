@@ -1,8 +1,8 @@
 {
-  "name": "philia",
+  "name": "stella",
   "version": "0.1.0",
   "private": true,
-  "description": "Philia - QQ 机器人 agent 框架（自用，不分发）",
+  "description": "Stella - QQ 机器人 agent 框架（自用，不分发）",
   "type": "module",
   "engines": {
     "node": ">=24"

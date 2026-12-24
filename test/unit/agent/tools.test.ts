@@ -136,7 +136,7 @@ describe('内置工具', () => {
       group_name: '测试群',
       member_count: 42,
     }));
-    const base = await mkdtemp(join(tmpdir(), 'philia-tools-'));
+    const base = await mkdtemp(join(tmpdir(), 'stella-tools-'));
     tempDirs.push(base);
     const memory = new FsMemory({ config: MemorySectionSchema.parse({}), logger: nullLogger(), baseDir: base });
     const registry = makeRegistry().register(...createBuiltinTools({ channel, memory, logger: nullLogger(), now: () => 100 }));
@@ -149,7 +149,7 @@ describe('内置工具', () => {
   });
 
   it('memory.remember 写入当前用户模型', async () => {
-    const base = await mkdtemp(join(tmpdir(), 'philia-tools-'));
+    const base = await mkdtemp(join(tmpdir(), 'stella-tools-'));
     tempDirs.push(base);
     const memory = new FsMemory({ config: MemorySectionSchema.parse({}), logger: nullLogger(), baseDir: base });
     const registry = makeRegistry().register(
@@ -164,7 +164,7 @@ describe('内置工具', () => {
   });
 
   it('memory.forget 对非 owner 拒绝、对 owner 放行', async () => {
-    const base = await mkdtemp(join(tmpdir(), 'philia-tools-'));
+    const base = await mkdtemp(join(tmpdir(), 'stella-tools-'));
     tempDirs.push(base);
     const memory = new FsMemory({ config: MemorySectionSchema.parse({}), logger: nullLogger(), baseDir: base });
     for (const qq of ['1', '2']) {

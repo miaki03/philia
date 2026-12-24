@@ -11,7 +11,7 @@ import { MemorySectionSchema } from '../../../src/config/schema.js';
 const tempDirs: string[] = [];
 
 async function makeMemory(): Promise<{ base: string; memory: FsMemory }> {
-  const base = await mkdtemp(join(tmpdir(), 'philia-memory-'));
+  const base = await mkdtemp(join(tmpdir(), 'stella-memory-'));
   tempDirs.push(base);
   const memory = new FsMemory({
     config: MemorySectionSchema.parse({}),

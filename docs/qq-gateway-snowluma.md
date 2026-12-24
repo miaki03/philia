@@ -3,7 +3,7 @@
 > 结论：**LLBot 新版要官方 Manager 的 Auth Token，而该站当前暂停新用户注册（D-026）**，新账号走不通。
 > 2026-11 的 Windows 社区主流路线换成了 **SnowLuma**：它直接接入你正在运行的 QQ 客户端，提供 **OneBot 11**，
 > 不需要注册官方账号、不需要 Auth Token；你只需要**登录 QQ 小号**。
-> 我们的协议层只认 OneBot 11，所以换成 SnowLuma 后 **Philia 代码零改动**。
+> 我们的协议层只认 OneBot 11，所以换成 SnowLuma 后 **Stella 代码零改动**。
 
 ## 它是什么
 
@@ -18,16 +18,16 @@
 
 | 项 | 位置 | 说明 |
 |---|---|---|
-| SnowLuma v2.4.2 | `E:\philia\.snowluma\app\` | 官方发行包；**sha256 已按官方 release.json 校验通过** |
-| 启动脚本 | `E:\philia\.snowluma\启动SnowLuma.bat` | 双击运行；带自动同意 EULA/隐私 + 自动接入 QQ 进程 |
+| SnowLuma v2.4.2 | `E:\stella\.snowluma\app\` | 官方发行包；**sha256 已按官方 release.json 校验通过** |
+| 启动脚本 | `E:\stella\.snowluma\启动SnowLuma.bat` | 双击运行；带自动同意 EULA/隐私 + 自动接入 QQ 进程 |
 | OneBot 配置 | `.snowluma\app\config\onebot.json` | 正向 WS `127.0.0.1:3001`、`accessToken` 与 `.env` 的 `ONEBOT_ACCESS_TOKEN` 一致 |
-| Philia 配置 | `.env` / `config.yaml` | `ONEBOT_WS_URL=ws://127.0.0.1:3001` 已就绪；DeepSeek key 待填 |
+| Stella 配置 | `.env` / `config.yaml` | `ONEBOT_WS_URL=ws://127.0.0.1:3001` 已就绪；DeepSeek key 待填 |
 
 > 注意（2026-12-23 接管时更新）：原文“DSH 沙箱 spawn EPERM”是归档前环境的事实；当前是 Codex 环境，接管时**没有尝试**在沙箱内启动 SnowLuma（它会 fork 子进程 + IPC，还要接管已登录的 QQ），真机仍按本手册由用户**在桌面双击脚本并登录 QQ 小号**。
 
 ## 步骤（你只需要两步 + 一句"好了"）
 
-1. **双击** `E:\philia\.snowluma\启动SnowLuma.bat`
+1. **双击** `E:\stella\.snowluma\启动SnowLuma.bat`
    - 会弹一个命令行窗口（**保持开着，最小化即可**）；不会再自动打开浏览器。
    - WebUI 控制台**不需要进**；如果浏览器里还开着登录页，直接忽略/关掉（它只是管理面板，不影响接入）。
    - 如果 Windows 防火墙弹窗，允许（只监听 127.0.0.1）。
@@ -38,7 +38,7 @@
 3. 回来告诉我"好了"。我会：
    - 读 `app\logs\snowluma.log` 确认 OneBot 3001 在监听、账号已接入；
    - 跑 `doctor --probe` 验证 OneBot 连接；
-   - 启动 Philia，让你私聊小号发一句"在吗"，验证第一个真实回合（工具调用 → 拆段 → 回执 → 落盘）。
+   - 启动 Stella，让你私聊小号发一句"在吗"，验证第一个真实回合（工具调用 → 拆段 → 回执 → 落盘）。
 
 ## 常见问题
 
@@ -48,7 +48,7 @@
 | WebUI 打不开 | 等 10–15 秒；或手动开 <http://127.0.0.1:5099> |
 | WebUI 要密码 | 初始凭据打印在 `app\logs\snowluma.log`（"Initial WebUI Credentials"）；也可不管 WebUI，接入是自动的 |
 | QQ 登不上/被风控 | 换时间/换小号；第三方协议端风险（EULA 已写明） |
-| Philia 连不上 3001 | 确认 SnowLuma 日志里 OneBot WebSocket 已监听；确认 `.env` token 与 `config/onebot.json` 一致（已自动同步） |
+| Stella 连不上 3001 | 确认 SnowLuma 日志里 OneBot WebSocket 已监听；确认 `.env` token 与 `config/onebot.json` 一致（已自动同步） |
 
 ## 安全提醒
 

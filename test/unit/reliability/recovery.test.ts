@@ -9,7 +9,7 @@ import { nullLogger } from '../../../src/log/logger.js';
 import { sessionKeyOf, ulid, type InboundEvent } from '../../../src/contracts/index.js';
 
 async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), 'philia-recovery-'));
+  const dir = await mkdtemp(join(tmpdir(), 'stella-recovery-'));
   try {
     return await fn(dir);
   } finally {

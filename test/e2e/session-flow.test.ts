@@ -84,7 +84,7 @@ describe('T6 会话流与落盘', () => {
         const logRecords = await readJsonlFile<LogLine>(logFiles[0]!);
         assert.equal(logRecords.length > 0, true);
         assert.equal(
-          logRecords.some((record) => record.msg === 'Philia 启动'),
+          logRecords.some((record) => record.msg === 'Stella 启动'),
           true,
         );
         const completed = logRecords.find((record) => record.msg === '应答完成');

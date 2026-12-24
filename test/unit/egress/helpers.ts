@@ -153,7 +153,7 @@ export function makeEgressConfig(overrides: Partial<EgressSection> = {}): Egress
 }
 
 export async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), 'philia-egress-'));
+  const dir = await mkdtemp(join(tmpdir(), 'stella-egress-'));
   try {
     return await fn(dir);
   } finally {

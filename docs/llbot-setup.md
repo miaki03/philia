@@ -24,7 +24,7 @@
 
 - 获取地址：<https://auth.luckylillia.com>（大陆接入点：<https://llbot.wumiao.wang>）
 - 流程：登录（GitHub OAuth / 微信扫码）→ 「我的 Token」→「生成 Token」→ 复制 → 粘贴到
-  `E:\philia\.llbot\cli\bin\llbot\data\auth_token.txt`（明文只显示一次，丢了重新生成，旧的立即失效）。
+  `E:\stella\.llbot\cli\bin\llbot\data\auth_token.txt`（明文只显示一次，丢了重新生成，旧的立即失效）。
 - **当前状态（2026-11-28 实测）**：该站 `registration_enabled=false`、`email_registration_enabled=false`，
   页面明确写"当前暂停新用户注册及注册申请，已有账号仍可正常登录"。
   → **没有 Manager 老账号就拿不到 token**。用占位 token 会被签名服务 401 拒绝（实测）。
@@ -75,9 +75,9 @@
 - WS 地址：`ws://127.0.0.1:3001`（端口改过就换成你的）
 - access_token：你刚设的 token（没设就是空）
 
-## 4. 填进 Philia
+## 4. 填进 Stella
 
-仓库根 `E:\philia` 下（这两个文件已被 gitignore，不会入库）：
+仓库根 `E:\stella` 下（这两个文件已被 gitignore，不会入库）：
 
 ```powershell
 Copy-Item config.example.yaml config.yaml

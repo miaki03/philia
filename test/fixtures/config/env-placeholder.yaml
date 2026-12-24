@@ -1,6 +1,6 @@
 app:
-  name: philia
+  name: stella
   dataDir: data
 
 channel:
-  url: ${PHILIA_TEST_WS_URL:-ws://127.0.0.1:3001}
+  url: ${STELLA_TEST_WS_URL:-ws://127.0.0.1:3001}

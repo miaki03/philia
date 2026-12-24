@@ -29,7 +29,7 @@ function makeEvent(overrides: Partial<InboundEvent> = {}): InboundEvent {
 }
 
 async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), 'philia-wal-'));
+  const dir = await mkdtemp(join(tmpdir(), 'stella-wal-'));
   try {
     return await fn(dir);
   } finally {

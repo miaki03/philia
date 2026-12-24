@@ -1,5 +1,5 @@
 /**
- * 配置加载（T1）：YAML → 环境变量展开 → zod 校验 → PhiliaConfig。
+ * 配置加载（T1）：YAML → 环境变量展开 → zod 校验 → StellaConfig。
  *
  * 相对路径（rulesDir / dataDir）以进程 cwd 为基准；生产从仓库根启动。
  * 校验失败抛 ConfigError，附"哪一行哪个字段错"，不做兜底默认（写错就该早失败）。
@@ -10,7 +10,7 @@ import { resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import type { ZodError } from 'zod';
 import { expandEnvDeep, loadDotEnv } from './env.js';
-import { PhiliaConfigSchema, type PhiliaConfig } from './schema.js';
+import { StellaConfigSchema, type StellaConfig } from './schema.js';
 
 export class ConfigError extends Error {
   readonly details: string[];
@@ -34,7 +34,7 @@ export interface LoadConfigOptions {
   envFile?: string | false;
 }
 
-export async function loadConfig(filePath: string, options: LoadConfigOptions = {}): Promise<PhiliaConfig> {
+export async function loadConfig(filePath: string, options: LoadConfigOptions = {}): Promise<StellaConfig> {
   const absolute = resolve(filePath);
   if (options.envFile !== false) {
     await loadDotEnv(options.envFile ?? resolve('.env'));
@@ -61,7 +61,7 @@ export async function loadConfig(filePath: string, options: LoadConfigOptions = 
     throw new ConfigError(`环境变量展开失败: ${absolute}`, [error instanceof Error ? error.message : String(error)]);
   }
 
-  const parsed = PhiliaConfigSchema.safeParse(expanded);
+  const parsed = StellaConfigSchema.safeParse(expanded);
   if (!parsed.success) {
     throw new ConfigError(`配置校验失败: ${absolute}`, formatZodError(parsed.error));
   }
@@ -72,7 +72,7 @@ export async function loadConfig(filePath: string, options: LoadConfigOptions = 
  * 不阻塞启动的配置告警（doctor 打印、启动日志打印）：
  * 合法但很可能不是你想要的配置，这里只提示，不抛错。
  */
-export function configWarnings(config: PhiliaConfig): string[] {
+export function configWarnings(config: StellaConfig): string[] {
   const warnings: string[] = [];
   const profiles = Object.keys(config.trigger.profiles);
 

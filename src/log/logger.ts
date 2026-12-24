@@ -2,7 +2,7 @@
  * 结构化 JSONL 日志实现（T1，Lead 维护）。
  *
  * 输出一行一个 JSON：`{ts, level, msg, ...base, ...fields}`。
- * 默认写 stdout；传 filePath 同时落文件（`philia tail` 回放用）。
+ * 默认写 stdout；传 filePath 同时落文件（`stella tail` 回放用）。
  * 日志失败绝不影响主流程（sink 抛错被吞掉并转 stderr 一次）。
  */
 

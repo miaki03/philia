@@ -1,15 +1,15 @@
 # 真机冒烟清单（T6 产出）
 
 > 目的：在**真实协议端（当前路线 SnowLuma；LLBot / NapCat 为历史或备选，均走 OneBot 11 正向 WS）+ 真实 LLM（DeepSeek）**上，按顺序验证
-> Philia 的私聊 / 群绑定 / @ / 断线重连 / 回执与死信 / 会话流与日志 / 重启恢复 / 回滚。
+> Stella 的私聊 / 群绑定 / @ / 断线重连 / 回执与死信 / 会话流与日志 / 重启恢复 / 回滚。
 >
 > 离线故障剧本 F1–F10 已由 `test/e2e/**` 覆盖（`node --test --test-isolation=none --test-force-exit "dist/test/e2e/**/*.test.js"`，
 > 19 个用例、全离线、约 6s）；本清单只做人真机能验证的部分，**每项都写"操作 + 预期"，照着做即可**。
 >
 > 约定：
-> - 命令都在仓库根 `E:\philia` 下执行；PowerShell 先 `$env:CI='true'`。
+> - 命令都在仓库根 `E:\stella` 下执行；PowerShell 先 `$env:CI='true'`。
 > - 所有 `node dist/...` 命令都要求先 `pnpm build`（改了 TS 不 build 等于跑旧代码）。
-> - 进程用 `Ctrl+C` 优雅退出（会打日志 `Philia 已退出`）；不要直接杀终端。
+> - 进程用 `Ctrl+C` 优雅退出（会打日志 `Stella 已退出`）；不要直接杀终端。
 > - 真实 token / 聊天正文 / 人格文件**只留在本机**：`config.yaml`、`.env`、`data/` 都在 `.gitignore` 里，不入库。
 > - **第一次接真机先看 [qq-gateway-snowluma.md](qq-gateway-snowluma.md)**（当前路线：桌面双击启动 SnowLuma、登录 QQ 小号、核对 WS/token）；[llbot-setup.md](llbot-setup.md) 是已弃用的历史路线，只作参考。
 
@@ -30,7 +30,7 @@ pnpm dev:mock                                                # 不接真机时�
 
 | 路径 | 内容 |
 |---|---|
-| `data/logs/philia-<date>.jsonl` | 结构化日志（一行一条 JSON，`tail` 回放） |
+| `data/logs/stella-<date>.jsonl` | 结构化日志（一行一条 JSON，`tail` 回放） |
 | `data/wal/sessions/<key>.jsonl` | 入站事件 WAL（accepted→processing→done/failed，每条 fsync） |
 | `data/state/outbox.jsonl` | 出站 outbox（queued→sending→sent→acked/failed） |
 | `data/dead/<date>.jsonl` | 死信（unknown-ack / send-failed / rule-error / handler-error） |
@@ -61,7 +61,7 @@ pnpm dev:mock                                                # 不接真机时�
 
 | # | 操作 | 预期 |
 |---|---|---|
-| 2.1 | `node dist/src/app/main.js --config config.yaml` | 日志依次有 `Philia 启动`、`通道已连接`（含 status/capabilities）、`触发规则已加载`；**无 error 级日志** |
+| 2.1 | `node dist/src/app/main.js --config config.yaml` | 日志依次有 `Stella 启动`、`通道已连接`（含 status/capabilities）、`触发规则已加载`；**无 error 级日志** |
 | 2.2 | 用你的小号给机器人发私聊：`在吗` | 0.8–2.4s（`profile.delay`）后回一条口语化短回复；同一条消息**只回一次**；会话流新增 user+assistant 各一条 |
 | 2.3 | 发：`你现在状态正常吗？`（触发工具） | 日志出现 `LLM 请求工具`（`info.selfStatus`）与 `应答完成`（`steps≥2`）；回复与在线状态有关 |
 | 2.4 | 发：`记住我喜欢喝茶`（`memory.remember`，仅当策略允许；默认低危放行） | 回复确认；`data/users/<你的QQ>.json` 出现 `notes`，说明工具闭环生效（注：v1 甲档上下文只注入人格+最近会话流，**不会**把用户记忆读回 prompt，D-014 乙档才做；别期待跨会话回忆） |
@@ -79,7 +79,7 @@ pnpm dev:mock                                                # 不接真机时�
 | # | 操作 | 预期 |
 |---|---|---|
 | 3.1 | 绑群前：在测试群里 @ 机器人发一句话 | **不回复**；日志 `不回复 … reason=no-group-rule`；该消息仍进历史缓冲 |
-| 3.2 | `config.yaml` 的 `trigger.groups` 加 `"<群号>": quiet-group`（或你自定义的 profile），**重启进程** | 日志 `Philia 启动` 里 `groups` 数量 +1；`doctor` 显示 `群绑定: <群号>→quiet-group` |
+| 3.2 | `config.yaml` 的 `trigger.groups` 加 `"<群号>": quiet-group`（或你自定义的 profile），**重启进程** | 日志 `Stella 启动` 里 `groups` 数量 +1；`doctor` 显示 `群绑定: <群号>→quiet-group` |
 | 3.3 | 群里 @ 机器人：`@Philia 在吗` | 回复；日志 `应答完成`；**回复是引用你那条 @ 消息** |
 | 3.4 | 群里发普通消息（不 @、不回复机器人） | 不回复；日志 `不回复 reason=gate-closed`（quiet-group 没开 `eavesdrop`） |
 | 3.5 | 群里 @ 别人（不是机器人） | 不回复；不应被当成 @ 机器人（`atMe=false`） |
@@ -95,7 +95,7 @@ pnpm dev:mock                                                # 不接真机时�
 
 | # | 操作 | 预期 |
 |---|---|---|
-| 4.1 | 运行中重启协议端（或临时拔网线/关闭 SnowLuma / 断开 QQ 注入） | 日志 `通道断开` → `安排重连`（指数退避：`minDelayMs` 1s 起、封顶 `maxDelayMs` 30s、带 jitter）；**Philia 进程不退出** |
+| 4.1 | 运行中重启协议端（或临时拔网线/关闭 SnowLuma / 断开 QQ 注入） | 日志 `通道断开` → `安排重连`（指数退避：`minDelayMs` 1s 起、封顶 `maxDelayMs` 30s、带 jitter）；**Stella 进程不退出** |
 | 4.2 | 恢复协议端 | 日志 `通道重连成功，进入静默期`（`quietPeriodMs` 默认 4000）；`doctor`/`tail` 可见状态回到 connected |
 | 4.3 | 重连后 4s 内 @ 机器人 | 不立刻发；日志 `静默期内，发送延后`；静默期结束后发出（发送被推迟而非丢弃） |
 | 4.4 | 重连静默期后再 @ 一次 | 快速正常回复；`status().reconnectAttempt` 归 0 |
@@ -126,7 +126,7 @@ pnpm dev:mock                                                # 不接真机时�
 | 6.3 | `node dist/src/app/tail.js --limit 100` | 回放最近日志；每行是合法 JSON；能看到 `应答完成`（含 `action/reason/steps/usage`）、`不回复`（含 `reason`） |
 | 6.4 | `node dist/src/app/tail.js --session group:<群号> --grep 应答完成 --limit 50` | 按会话+关键字过滤正常，定位一条消息的全链路 |
 | 6.5 | 隐私：`app.logContent: false` 后重启，发一条消息 | 日志里 `text/content/plainText` 显示 `[redacted]`；会话流文件仍然落盘（如需更严格可整体关了数据目录） |
-| 6.6 | 日志文件按天分：`data/logs/philia-<YYYY-MM-DD>.jsonl` | 跨天自动新文件；`tail` 默认取最新 |
+| 6.6 | 日志文件按天分：`data/logs/stella-<YYYY-MM-DD>.jsonl` | 跨天自动新文件；`tail` 默认取最新 |
 | 6.7 | 检查回复内容 | 回复是纯文本、无"我说："前缀/分析过程；分点仅在合适时出现（不符则调 persona/系统提示词） |
 
 ---
@@ -135,8 +135,8 @@ pnpm dev:mock                                                # 不接真机时�
 
 | # | 操作 | 预期 |
 |---|---|---|
-| 7.1 | `Ctrl+C` 正常退出 | 日志 `收到退出信号` → `Philia 已退出`；WAL 无 pending；`data/state/outbox.jsonl` 无 queued |
-| 7.2 | 正常重启 | 不重发历史消息；日志 `Philia 启动` 后无异常恢复动作 |
+| 7.1 | `Ctrl+C` 正常退出 | 日志 `收到退出信号` → `Stella 已退出`；WAL 无 pending；`data/state/outbox.jsonl` 无 queued |
+| 7.2 | 正常重启 | 不重发历史消息；日志 `Stella 启动` 后无异常恢复动作 |
 | 7.3 | 崩溃恢复（已回复）：回复发出后立刻强杀（`Stop-Process -Id <pid> -Force`，确认 pid 是 node），再重启 | **不重复回复**：日志 `启动恢复` 提示已有 acked 痕迹，WAL 补记 `done`；会话流/群里没有第二条相同回复 |
 | 7.4 | 崩溃恢复（发送途中）：在"发送回执"还没回来时强杀，再重启 | **不重发**：日志 `启动恢复：有 outbox 条目可能已发出，已按不重发处理`；outbox 该条 `failed`；`data/dead` 出现 `reason:"unknown-ack-after-restart"`（有时还有 `wal-abandoned`） |
 | 7.5 | 崩溃恢复（入队未发）：回复已入 outbox 但还没 send 时强杀，再重启 | 安全重发一次：日志 `启动恢复：重发成功`；群里只出现一条 |
@@ -150,13 +150,13 @@ pnpm dev:mock                                                # 不接真机时�
 
 | # | 场景 | 操作 | 预期/说明 |
 |---|---|---|---|
-| 8.1 | 停止 Philia | 前台进程 `Ctrl+C`；confirm `Get-Process node` 无残留 | 优雅退出会打 `Philia 已退出`；卡死时 `Stop-Process -Id <pid>`（先确认 pid，别杀错 node） |
+| 8.1 | 停止 Stella | 前台进程 `Ctrl+C`；confirm `Get-Process node` 无残留 | 优雅退出会打 `Stella 已退出`；卡死时 `Stop-Process -Id <pid>`（先确认 pid，别杀错 node） |
 | 8.2 | 配置改坏 | 恢复备份：`Copy-Item config.yaml.bak config.yaml -Force`；或从 `config.example.yaml` 重新复制 | `doctor --config config.yaml` 重新通过；改 `trigger.*` 需重启 |
 | 8.3 | 代码回滚 | `git log --oneline` → `git checkout <上一个好提交>`（或 `git revert <坏提交>`）→ `pnpm build` → `pnpm check` → 再启动 | 全量 245/245 绿再上真机；回滚后 data/ 格式兼容（WAL/outbox 只追加字段） |
 | 8.4 | 数据回滚 | 停进程 → `Remove-Item data -Recurse`（或从 `data.bak` 恢复）→ 重启 | 恢复 `data/` 会自动跑恢复流程；**清空 `data/state/outbox.jsonl` 前确认没有未决事件**（否则崩溃恢复会重放/丢判断依据） |
 | 8.5 | 规则改坏 | 恢复 `rules/<坏文件>.mjs` 内容 | 加载失败时旧版本规则会保留 + 写 `rule-error`/`rule-load` 死信；恢复后约 1s 热重载生效（`hotReload: true`）或重启 |
 | 8.6 | 紧急降级（不想让它回群） | `trigger.groups: {}` 后重启（群全部不处理）；或把 profile 的 `gate` 全部关掉；或临时改 `llm.apiKey` 为空（回复静默、有告警） | 群不再回复；私聊按 profile 处理；降级本身不产生额外死信（除 apiKey 空导致 llm 静默时） |
-| 8.7 | 停用/卸载 | 若用 nssm/pm2 托管：`nssm stop <服务名>` / `pm2 stop philia`；然后停协议端 | 不再启动；确认 `data/` 是否要归档（含聊天内容，别提交/外发） |
+| 8.7 | 停用/卸载 | 若用 nssm/pm2 托管：`nssm stop <服务名>` / `pm2 stop stella`；然后停协议端 | 不再启动；确认 `data/` 是否要归档（含聊天内容，别提交/外发） |
 | 8.8 | 回滚后验证 | `node dist/src/app/doctor.js --config config.yaml --probe` + 私聊发一句 | 状态 connected；私聊正常回复；日志无 error |
 | 8.9 | 灾难兜底 | 本机环境事实与权限备份见 `docs/HANDOFF.md`（ACL 备份脚本在 `C:\Users\Miaki\dsh-acl-recovery\`） | 换机/重装时按 HANDOFF 恢复 Node/pnpm/代理配置 |
 

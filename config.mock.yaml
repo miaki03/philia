@@ -3,7 +3,7 @@
 # 真实接入时用 config.example.yaml 复制出 config.yaml。
 
 app:
-  name: philia-mock
+  name: stella-mock
   dataDir: data
   logLevel: debug
   logContent: true

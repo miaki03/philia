@@ -10,8 +10,8 @@
 | 项 | 定稿 | 备注 |
 |---|---|---|
 | 运行时 | Node v24.20.0（本机已有） | 你已选 TS |
-| 包管理 | pnpm 11.21.0 | 本机已有；store 在 `E:\philia\.pnpm-store`（同盘硬链接，已 gitignore） |
-| 仓库 | 单包（不拆 monorepo），`E:\philia`，git 私人仓库 | 目录边界即契约边界，后期要拆不用重写 |
+| 包管理 | pnpm 11.21.0 | 本机已有；store 在 `E:\stella\.pnpm-store`（同盘硬链接，已 gitignore） |
+| 仓库 | 单包（不拆 monorepo），`E:\stella`，git 私人仓库 | 目录边界即契约边界，后期要拆不用重写 |
 | 模块格式 | ESM（`"type": "module"`），TS strict | |
 | 构建 | `tsc -p tsconfig.build.json` → `dist/`（含 `dist/src` 与 `dist/test`）；运行产物 `node dist/src/app/main.js` | D-023 |
 | 测试 | `node:test` + `node:assert/strict`；`pnpm check` = `tsc --noEmit && tsc -p tsconfig.build.json && node --test --test-isolation=none "dist/test/**/*.test.js"` | 全离线；vitest/tsx 因沙箱 spawn 限制不可用（D-023） |
@@ -20,14 +20,14 @@
 | 配置 | `config.yaml` + `${ENV}`；zod 校验；`config.example.yaml` 入库 | |
 | 数据 | `data/`（gitignore）：`sessions/` `users/` `dead/` `logs/` `state/` | |
 | 规则插件 | `rules/*.mjs`，ESM 默认导出 `TriggerRule[]` | 热重载约 1s |
-| 日志 | 结构化 JSON 行；`philia tail` 回放；正文默认记录、可关 | I8 |
+| 日志 | 结构化 JSON 行；`stella tail` 回放；正文默认记录、可关 | I8 |
 | 进程 | 本机 nssm/pm2（T5 之后）；协议端另行部署 | |
 | 启动 | `pnpm build && node dist/src/app/main.js --config config.yaml`；`pnpm dev:mock` 起 mock 全链路 | D-023 |
 
 **目录结构（写作用域按目录切）**
 
 ```
-E:\philia
+E:\stella
 ├─ package.json / tsconfig.json / vitest.config.ts / .gitignore / .env.example
 ├─ config.example.yaml
 ├─ rules/                    示例触发规则

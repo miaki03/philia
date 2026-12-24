@@ -34,7 +34,7 @@ import type {
   WalRecord,
 } from '../../src/contracts/index.js';
 import { sessionKeyOf, ulid } from '../../src/contracts/index.js';
-import type { PhiliaConfig } from '../../src/config/index.js';
+import type { StellaConfig } from '../../src/config/index.js';
 import { loadConfig } from '../../src/config/index.js';
 import { createOneBot11Channel, type OneBot11Channel } from '../../src/channel/onebot11/index.js';
 import { createLogger } from '../../src/log/logger.js';
@@ -143,7 +143,7 @@ export function buildConfig(
     ...extra,
   });
   return {
-    app: { name: 'philia-e2e', dataDir: paths.dataDirRel, logLevel: 'debug', logContent: true },
+    app: { name: 'stella-e2e', dataDir: paths.dataDirRel, logLevel: 'debug', logContent: true },
     channel: {
       type: 'onebot11',
       // 占位地址：e2e 用 overrides.channel 注入指向 mock 真端口的实例
@@ -242,7 +242,7 @@ export interface Harness {
   dataDir: string;
   memoryDir: string;
   rulesDir: string;
-  config: PhiliaConfig;
+  config: StellaConfig;
   mock: MockOneBot;
   llm: MockLlm;
   channel: OneBot11Channel;
@@ -535,7 +535,7 @@ export async function transcriptOf(
   return readJsonlFile(join(dataDir, 'sessions', `${safe}.jsonl`));
 }
 
-/** 日志 JSONL 文件（data/logs/philia-<date>.jsonl）。 */
+/** 日志 JSONL 文件（data/logs/stella-<date>.jsonl）。 */
 export async function logFilesOf(dataDir: string): Promise<string[]> {
   return (await listFiles(join(dataDir, 'logs'))).filter((file) => file.endsWith('.jsonl'));
 }

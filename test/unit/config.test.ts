@@ -13,13 +13,13 @@ const examplePath = resolve('config.example.yaml');
 const fixture = (name: string): string => resolve('test/fixtures/config', name);
 
 afterEach(() => {
-  delete process.env['PHILIA_TEST_WS_URL'];
+  delete process.env['STELLA_TEST_WS_URL'];
 });
 
 describe('loadConfig', () => {
   it('示例配置可加载且默认值生效', async () => {
     const config = await loadConfig(examplePath, { envFile: false });
-    assert.equal(config.app.name, 'philia');
+    assert.equal(config.app.name, 'stella');
     assert.equal(config.channel.type, 'onebot11');
     assert.equal(config.trigger.profiles['private']?.context.windowMessages, 40);
     assert.deepEqual(config.trigger.profiles['quiet-group']?.rules, ['prob-group', 'quiet-hours']);
@@ -29,13 +29,13 @@ describe('loadConfig', () => {
   });
 
   it('展开 ${ENV} 且环境变量优先于默认值', async () => {
-    process.env['PHILIA_TEST_WS_URL'] = 'ws://127.0.0.1:9999';
+    process.env['STELLA_TEST_WS_URL'] = 'ws://127.0.0.1:9999';
     const config = await loadConfig(fixture('env-placeholder.yaml'), { envFile: false });
     assert.equal(config.channel.url, 'ws://127.0.0.1:9999');
   });
 
   it('未定义的占位符报错并指出变量名', async () => {
-    await assert.rejects(loadConfig(fixture('missing-env.yaml'), { envFile: false }), /PHILIA_TEST_MISSING_ENV/);
+    await assert.rejects(loadConfig(fixture('missing-env.yaml'), { envFile: false }), /STELLA_TEST_MISSING_ENV/);
   });
 
   it('未知字段被 strict 拒绝', async () => {

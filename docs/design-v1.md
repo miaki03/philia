@@ -1,4 +1,4 @@
-# Philia 设计规格 v1
+# Stella 设计规格 v1
 
 > **阅读提示（2026-12-23 接管更新）**：本文是 v1 设计规格正本，保留原始决定与理由；其中被后续决策取代的选型（如工具链从 vitest 改 `node:test` 见 D-023、协议端最终从 LLBot 改 SnowLuma 见 D-026/D-027）以 [DECISIONS.md](DECISIONS.md) 与 [HANDOFF.md](HANDOFF.md) 为准。
 
@@ -309,11 +309,11 @@ OneBot 协议端支持两种上报方式：HTTP POST（把事件 POST 到你的 
 
 结论：**主框架用 TypeScript/Node 24**，QQmassage 接入用"独立 Python 进程 + 文件/stdout 协议"解耦（历史解析本来就该隔离）。若你更想统一语言，Python 也成立，但要多写一层 OneBot 客户端与协议端桥接——这是"契合项目"的取舍，**待你拍板 #3**（我推荐 TS）。
 
-**其余拟定**：I2 单包 + 明确目录边界（v1 不拆 monorepo，契约靠 TS 类型与端口）；I3 vitest + mock 协议端/时钟/LLM + 故障注入；I4 JSONL（WAL/outbox/transcript），SQLite 留给归档；I5 YAML + `${ENV}`；I6 `E:\philia` + git 私人仓库；I7 本机 nssm/pm2 + 协议端容器；I8 日志默认记正文（本地、可关、不进 git）；I9 中文文档 + `DECISIONS.md` 记账 + 本地 CI 命令。
+**其余拟定**：I2 单包 + 明确目录边界（v1 不拆 monorepo，契约靠 TS 类型与端口）；I3 vitest + mock 协议端/时钟/LLM + 故障注入；I4 JSONL（WAL/outbox/transcript），SQLite 留给归档；I5 YAML + `${ENV}`；I6 `E:\stella` + git 私人仓库；I7 本机 nssm/pm2 + 协议端容器；I8 日志默认记正文（本地、可关、不进 git）；I9 中文文档 + `DECISIONS.md` 记账 + 本地 CI 命令。
 
 **H 组**：DeepSeek 单一模型（H1/H2）；温度 1.1（H3）；工具循环 6 步（H4）；QQ 不流式，但事件/思考流留出口给未来的后台面板（H5）；成本闸 v0.2 做成插件，v1 只记 token 用量（H6）。
 
-**G 组其余**：6 部件 + Policy 横切（G1）；总线 + 每会话保序（G2，已选）；工具子集（G4，已选）；v1 单进程（G5）；故障剧本先行（G6）；结构化日志 + traceId + `philia tail` 回放（G7）；v1 只规则插件（G8）。
+**G 组其余**：6 部件 + Policy 横切（G1）；总线 + 每会话保序（G2，已选）；工具子集（G4，已选）；v1 单进程（G5）；故障剧本先行（G6）；结构化日志 + traceId + `stella tail` 回放（G7）；v1 只规则插件（G8）。
 
 ---
 

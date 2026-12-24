@@ -54,7 +54,7 @@ export function makeTriggerConfig(overrides: Partial<TriggerSection> = {}): Trig
 }
 
 export async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), 'philia-trigger-'));
+  const dir = await mkdtemp(join(tmpdir(), 'stella-trigger-'));
   try {
     return await fn(dir);
   } finally {

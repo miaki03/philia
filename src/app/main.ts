@@ -1,5 +1,5 @@
 /**
- * Philia 主进程（T5 装配）。
+ * Stella 主进程（T5 装配）。
  *
  * 把六个部件接成一条链路，不实现业务：
  *   Channel.onEvent → 总线 inbound.event → WAL → Trigger.decide → 总线 trigger.decision
@@ -29,7 +29,7 @@ import type {
   RespondResult,
 } from '../contracts/index.js';
 import { ulid } from '../contracts/index.js';
-import { configWarnings, loadConfig, type PhiliaConfig } from '../config/index.js';
+import { configWarnings, loadConfig, type StellaConfig } from '../config/index.js';
 import { createLogger } from '../log/logger.js';
 import { createBus, type TypedBus } from '../bus/index.js';
 import {
@@ -70,7 +70,7 @@ export interface StartAppOptions {
 }
 
 export interface AppHandle {
-  config: PhiliaConfig;
+  config: StellaConfig;
   logger: Logger;
   bus: TypedBus;
   channel: ChannelPort;
@@ -86,12 +86,12 @@ export interface AppHandle {
   stop(): Promise<void>;
 }
 
-function logFilePath(config: PhiliaConfig): string {
+function logFilePath(config: StellaConfig): string {
   const date = new Date().toISOString().slice(0, 10);
-  return join(config.app.dataDir, 'logs', `philia-${date}.jsonl`);
+  return join(config.app.dataDir, 'logs', `stella-${date}.jsonl`);
 }
 
-function firstGroupId(config: PhiliaConfig): string | undefined {
+function firstGroupId(config: StellaConfig): string | undefined {
   const ids = Object.keys(config.trigger.groups);
   return ids[0];
 }
@@ -114,7 +114,7 @@ export async function startApp(options: StartAppOptions): Promise<AppHandle> {
     filePath: logFilePath(config),
   });
 
-  logger.info('Philia 启动', {
+  logger.info('Stella 启动', {
     config: options.configPath,
     node: process.version,
     dataDir: config.app.dataDir,
@@ -341,7 +341,7 @@ export async function startApp(options: StartAppOptions): Promise<AppHandle> {
   const stop = async (): Promise<void> => {
     if (stopped) return;
     stopped = true;
-    logger.info('Philia 正在关闭…');
+    logger.info('Stella 正在关闭…');
     detachEgress();
     unsubscribeChannel();
     unsubscribeInbound();
@@ -349,7 +349,7 @@ export async function startApp(options: StartAppOptions): Promise<AppHandle> {
     await trigger.close().catch((error: unknown) => logger.warn('关闭触发失败', { err: error }));
     await bus.drain().catch(() => undefined);
     await bus.close().catch(() => undefined);
-    logger.info('Philia 已退出');
+    logger.info('Stella 已退出');
   };
 
   return {
@@ -370,7 +370,7 @@ export async function startApp(options: StartAppOptions): Promise<AppHandle> {
 }
 
 interface RecoveryDeps {
-  config: PhiliaConfig;
+  config: StellaConfig;
   logger: Logger;
   wal: FileWal;
   outbox: FileOutbox;

@@ -95,7 +95,7 @@ export const ProfileSchema = z
 
 export const AppSectionSchema = z
   .object({
-    name: z.string().min(1).default('philia'),
+    name: z.string().min(1).default('stella'),
     dataDir: z.string().min(1).default('data'),
     logLevel: LogLevelSchema.default('info'),
     /** I8：日志默认记录消息正文；私密场景可关 */
@@ -211,7 +211,7 @@ export const PolicySectionSchema = z
   })
   .strict();
 
-export const PhiliaConfigSchema = z
+export const StellaConfigSchema = z
   .object({
     app: AppSectionSchema.default({}),
     channel: ChannelSectionSchema,
@@ -224,7 +224,7 @@ export const PhiliaConfigSchema = z
   })
   .strict();
 
-export type PhiliaConfig = z.infer<typeof PhiliaConfigSchema>;
+export type StellaConfig = z.infer<typeof StellaConfigSchema>;
 export type ProfileConfig = z.infer<typeof ProfileSchema>;
 export type AppSection = z.infer<typeof AppSectionSchema>;
 export type ChannelSection = z.infer<typeof ChannelSectionSchema>;

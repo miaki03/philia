@@ -1,5 +1,5 @@
 /**
- * `philia tail`（T5）：回放结构化日志（JSONL）。
+ * `stella tail`（T5）：回放结构化日志（JSONL）。
  *
  * 用法：
  *   node dist/src/app/tail.js                          # 最近的日志文件，最近 200 条
@@ -55,7 +55,7 @@ async function main(): Promise<number> {
   const dataDir = args.values['data-dir'] ?? 'data';
   const file = args.values['file'] ?? latestLogFile(join(dataDir, 'logs'));
   if (file === undefined) {
-    console.error(`没有找到日志文件（${join(dataDir, 'logs')}/*.jsonl）。先启动一次 philia 或用 --file 指定。`);
+    console.error(`没有找到日志文件（${join(dataDir, 'logs')}/*.jsonl）。先启动一次 stella 或用 --file 指定。`);
     return 1;
   }
 

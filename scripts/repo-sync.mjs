@@ -257,23 +257,29 @@ function runValidation(root, options) {
   }
   const command = validationCommand(options);
   console.error('[repo-sync] 验证阀门: ' + command);
+  const startedAt = Date.now();
   const result = spawnSync(command, {
     cwd: root,
     shell: true,
-    stdio: 'inherit',
+    encoding: 'utf8',
+    stdio: 'pipe',
     env: { ...process.env, STELLA_SYNC_GATE: '1' },
+    maxBuffer: 16 * 1024 * 1024,
   });
   if (result.error) {
     throw new SyncError(EXIT.GATE, '验证命令无法启动: ' + result.error.message);
   }
   if (result.status !== 0) {
+    const combined = ((result.stdout || '') + '\n' + (result.stderr || '')).trim();
+    const tail = combined === '' ? '(无输出)' : combined.split(/\r?\n/).slice(-30).join('\n');
+    console.error(tail);
     throw new SyncError(
       EXIT.GATE,
       '验证阀门未通过（exit ' + String(result.status) + '）',
       '修复后重试；未推送任何提交。显式 --no-check 才会绕过，但脚本会记录警告。',
     );
   }
-  console.error('[repo-sync] 验证通过');
+  console.error('[repo-sync] 验证通过（' + ((Date.now() - startedAt) / 1000).toFixed(1) + 's，输出已收敛）');
 }
 
 function pushAhead(root, state, options) {

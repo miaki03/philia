@@ -71,6 +71,7 @@ pnpm test:sync     # 临时 git 仓库测试同步/验证/分叉/强推保护（
 
 - 退出码：`0` 成功；`1` 用法；`2` 状态不满足（脏树/未启用 hooks 等）；`3` 分叉或方向冲突；`4` 验证阀门拒绝；`5` 同步/远端/推送后校验失败。
 - `sync` 永不 force、永不自动 merge/rebase/stash；验证失败或推送后远端核对不一致都会以非零退出。
+- 验证命令由脚本捕获并收敛输出：成功只报耗时；失败才打印末尾 30 行诊断，避免把整份测试日志灌进上下文。
 - 已启用 `.githooks/pre-push` 时，直接 `git push` 也会被阀门检查：拒绝删除远端引用、非快进/强推、脏工作树，并运行默认 `pnpm check`（可用 `STELLA_SYNC_CHECK` 覆盖；`--no-check` 是显式、会告警的绕过）。
 - 完整选项与退出码以 `node scripts/repo-sync.mjs --help` 为准；`pnpm check` 已包含 `pnpm test:sync`。
 
